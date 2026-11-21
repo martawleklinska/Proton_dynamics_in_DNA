@@ -161,7 +161,7 @@ function plot_harmonic_solutions(scale=0.0006, is_at::Bool = true)
     fig = Figure(resolution = (800, 600))
 
     ax = Axis(fig[1, 1], xlabel = L"$x$ (a.u.)", ylabel = L"$E$ \text{ (a.u.)}",
-        title = is_at ? L"\text{A-T: model harmoniczny}" : L"\text{G-C: model harmoniczny}",
+        title = is_at ? L"\text{A-T: model DHO}" : L"\text{G-C: model DHO}",
         limits = is_at ? ((-3.3, 2.9), (-0.002, 0.038)) : ((-4.3, 2.5), (-0.002, 0.03)),
         ylabelsize = 35, xlabelsize = 35, titlesize = 35,
         xticklabelsize = 25, yticklabelsize = 25)
@@ -180,14 +180,6 @@ function plot_harmonic_solutions(scale=0.0006, is_at::Bool = true)
         CairoMakie.lines!(ax, x, [E], linestyle=:dash, linewidth=1.5, label=false, color = cm[i+1], alpha = 0.5) 
     end
     
-    # cm = cgrad(:PuRd, 5)
-    # for (i, E) in enumerate(ene_right)
-    #     ψ = right_wf[:, i]
-    #     CairoMakie.lines!(ax, x, E .+ ψ .* scale, linewidth=2., color = cm[i+1], label="ψ[$(i-1)]")
-    #     CairoMakie.lines!(ax, x, [E], linestyle=:dash, linewidth=1.5, label=false, color = cm[i+1], alpha = 0.5) 
-    # end
-
-    # display(fig)
     filename = is_at ? "model_AT" : "model_GC"
     save("graphics/model/$filename.pdf", fig)
 end

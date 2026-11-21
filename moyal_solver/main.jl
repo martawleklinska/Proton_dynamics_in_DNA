@@ -1,6 +1,6 @@
 using CairoMakie, DelimitedFiles, Printf
 using StatsBase
-using GLMakie
+# using GLMakie
 
 const dt = .1  # time step 
 
@@ -186,11 +186,11 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
     wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"), 
                          readdir(output_dir))
     sort!(wigner_files)
-    # snap4        = wigner_files[1:40:min(1000, length(wigner_files))]
-    snap4        = wigner_files[1:6:min(800, length(wigner_files))]
+    snap4        = wigner_files[1:40:min(1000, length(wigner_files))]
+    # snap4        = wigner_files[1:6:min(800, length(wigner_files))]
 
-    # fig = Figure(size=(1000, 1200)) # for long sims 
-    fig = Figure(size = (900, 800)) # short sims
+    fig = Figure(size=(1000, 1200)) # for long sims 
+    # fig = Figure(size = (900, 800)) # short sims
     β = 0.01
     wigner_scale = ReversibleScale(
         w ->  asinh(w / β) / log(10),  
@@ -199,8 +199,8 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
 
     for (idx, filename) in enumerate(snap4)
         row, col = divrem(idx - 1, 2) .+ 1          # (1,1) (1,2) (2,1) (2,2)
-        # titles = [L"t = 0.0 \text{ a.u.}", L"t = 2\times 10^3 \text{ a.u.}", L"t = 4\times 10^3\text{ a.u.}", L"t = 6\times 10^3\text{ a.u.}", L"t = 8\times 10^3\text{ a.u.}", L"t = 10\times 10^3\text{ a.u.}"]
-        titles = [L"t = 0.0 \text{ a.u.}", L"t = 200.0 \text{ a.u.}", L"t = 400.0\text{ a.u.}", L"t = 600.0\text{ a.u.}"]
+        titles = [L"t = 0.0 \text{ a.u.}", L"t = 2\times 10^3 \text{ a.u.}", L"t = 4\times 10^3\text{ a.u.}", L"t = 6\times 10^3\text{ a.u.}", L"t = 8\times 10^3\text{ a.u.}", L"t = 10\times 10^3\text{ a.u.}"]
+        # titles = [L"t = 0.0 \text{ a.u.}", L"t = 200.0 \text{ a.u.}", L"t = 400.0\text{ a.u.}", L"t = 600.0\text{ a.u.}"]
         
         step     = parse(Int, match(r"wigner_(\d+)\.dat", filename).captures[1])
         t_val    = step * dt
@@ -238,13 +238,13 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
 
     out_dir  = "moyal_solver/graphics/$label"
     mkpath(out_dir)
-    # out_file = joinpath(out_dir, "wigner_snapshots_model.pdf")
-    out_file = joinpath(out_dir, "wigner_snapshots_model_short_sim.pdf")
+    out_file = joinpath(out_dir, "wigner_snapshots_model_AT_tau_init.png")
+    # out_file = joinpath(out_dir, "wigner_snapshots_model_short_sim.png")
     save(out_file, fig; px_per_unit=2)
     println("Zapisano: $out_file")
 end
 
-plot_wigner_snapshots(; is_harmonic=false, is_gc=false, is_at=true)##
+plot_wigner_snapshots(; is_harmonic=false, is_gc=true, is_at=false)##
 ##
 function create_nonclassicality_plot(;is_at::Bool = true, isnot_sole_nonclassicality::Bool = false)
     stats_file = is_at ? "moyal_solver/build_at_model/output/stats.dat" : "moyal_solver/build_gc_model/output/stats.dat"
@@ -803,7 +803,7 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
     ax1 = Axis(
         fig1[1,1],
         xlabel = L"t \; (10^3\ \mathrm{a.u.})",
-        ylabel = L"\mathcal{P}_{\Omega}(t)",
+        ylabel = L"\mathcal{P}_{\Omega_{\tilde{F}}}(t)",
         xlabelsize = 32,
         ylabelsize = 32,
         xticklabelsize = 24,
@@ -825,7 +825,7 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
     ax2 = Axis(
         fig2[1,1],
         xlabel = L"t \; (10^3\ \mathrm{a.u.})",
-        ylabel = L"\mathcal{P}_{\Omega}(t)",
+        ylabel = L"\mathcal{P}_{\Omega_{\tilde{F}}}(t)",
         xlabelsize = 28,
         ylabelsize = 28,
         xticklabelsize = 22,
@@ -885,7 +885,7 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
         Neg_total
     )
 end
-get_percent_of_WDF(is_at = false, is_tau_init = true)
+get_percent_of_WDF(is_at = true, is_tau_init = false)
 
 ## FFT delta
 using FFTW

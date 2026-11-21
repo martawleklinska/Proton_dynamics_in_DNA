@@ -17,7 +17,7 @@
         PhaseSpace phase_space_;
         WDF wigner_;
 
-        std::unique_ptr<KineticPropagator> kinetic_prop_; 
+        std::unique_ptr<KineticPropagator> kinetic_prop_;
         std::unique_ptr<PotentialPropagator> potential_prop_;
 
         int current_step_;
@@ -47,7 +47,7 @@
         //analysis
         void computeExpectationValues(double& mean_x, double& mean_p,
                                         double& sigma_x, double& sigma_p) const;
-        
+
         /**
          * @brief Calculate nonclassicality parameter \delta(t)
          * @return \delta(t) = \int |\varrho(x,p,t)| dx dp - 1
@@ -60,10 +60,10 @@
     private:
         /**
          * @brief Strang splitting: exp(-i*dt/2*T) exp(-i*dt*V) exp(-i*dt/2*T)
-         * We take half kinetic step, full potential and then again hald kinetic 
+         * We take half kinetic step, full potential and then again hald kinetic
          * -> step means transform to p take a step and transform back
          */
-        void strangSplittingStep();
+        void strangSplittingStep(double time);
+        void timeDependentStep();
         void outputData();
- }; 
-
+ };

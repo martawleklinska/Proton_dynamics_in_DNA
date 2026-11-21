@@ -21,7 +21,7 @@ void KineticPropagator::computePropagator(double dt) {
     }
 }
 
-void KineticPropagator::apply(ComplexMatrix& wigner, double dt){
+void KineticPropagator::apply(ComplexMatrix& wigner, double dt, double time){
     computePropagator(dt);
 
     int nx = phase_space_.gridX();
@@ -44,8 +44,8 @@ PotentialPropagator::PotentialPropagator(const PhaseSpace& phase_space,
 void PotentialPropagator::computePropagator(double /* dt*/){
 
 }
-void PotentialPropagator::apply(ComplexMatrix& wigner, double dt){
-    computeMoyalBracket(wigner, dt);
+void PotentialPropagator::apply(ComplexMatrix& wigner, double dt, double time){
+    computeMoyalBracket(wigner, dt, time);
 }
 void PotentialPropagator::computeMoyalBracket(ComplexMatrix& wigner, double dt, double t){
     const auto& X = phase_space_.X();
@@ -59,8 +59,8 @@ void PotentialPropagator::computeMoyalBracket(ComplexMatrix& wigner, double dt, 
             double x = X[i][j];
             double theta = 0.5 * hbar_ * KP[i][j];
 
-            double V_plus = (*potential_)(x + theta, t);
-            double V_minus = (*potential_)(x - theta, t);
+            double V_plus = (*potential_)(x + theta, t+dt/2);
+            double V_minus = (*potential_)(x - theta, t+dt/2);
             double potential_diff = V_plus - V_minus;
 
             Complex phase_factor = std::exp(Complex(0, -dt * potential_diff / hbar_));

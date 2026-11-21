@@ -37,7 +37,7 @@ function get_potential(x; is_at=true)
     return is_at ? fourth_order.(x) : double_morse.(x)
 end
 
-""" 
+"""
 TISE with FD returns: energies, wavefunctions, x
 - takes:
     nstates: n/o of lowest eigenstates
@@ -57,7 +57,7 @@ function solve_schrodinger(nstates::Int64=10, n::Int64=1000, xlims::Tuple{Float6
     T = spdiagm(-1 => off, 0 => main, 1 => off)
 
     V_diag = get_potential(collect(x), is_at = is_at)
-    V_diag .-= minimum(V_diag)  
+    V_diag .-= minimum(V_diag)
     V = spdiagm(0 => V_diag)
 
     H = T + V
@@ -81,16 +81,17 @@ function solve_schrodinger(nstates::Int64=10, n::Int64=1000, xlims::Tuple{Float6
 
     return energies, wavefuncs, x
 end
-
+ene, wf, x = solve_schrodinger(13, 1000, (-3.5, 3.0), true)
+print(ene)
 
 ##
 
 function plot_solutions(ene, wavefuncs, x; scale=0.01, is_at::Bool = true)
     V = get_potential(x, is_at = is_at)
-    
+
     fig = Figure(resolution = (800, 600))
     ax = Axis(fig[1, 1], xlabel = L"$x$ (a.u.)", ylabel = L"$E$ \text{ (a.u.)}",
-        title = is_at ? L"\text{A-T}" : L"\text{G-C}",
+        title = is_at ? L"\text{A-T: model DFT}" : L"\text{G-C: model DFT}",
         limits = is_at ? ((-3.2, 3.0), (-0.002, 0.038)) : ((-4., 2.7), (-0.002, 0.032)),
         ylabelsize = 35, xlabelsize = 35, titlesize = 35,
         xticklabelsize = 25, yticklabelsize = 25)
@@ -105,7 +106,7 @@ function plot_solutions(ene, wavefuncs, x; scale=0.01, is_at::Bool = true)
     for (i, E) in enumerate(ene)
         ψ = wavefuncs[:, i]
         CairoMakie.lines!(ax, x, E .+ ψ .* scale, linewidth=2., color = cm[i+1], label="ψ[$(i-1)]")
-        CairoMakie.lines!(ax, x, [E], linestyle=:dash, linewidth=1.5, label=false, color = cm[i+1]) 
+        CairoMakie.lines!(ax, x, [E], linestyle=:dash, linewidth=1.5, label=false, color = cm[i+1])
     end
 
     # display(fig)
@@ -113,9 +114,9 @@ function plot_solutions(ene, wavefuncs, x; scale=0.01, is_at::Bool = true)
     save("graphics/true_sim/$filename.pdf", fig)
 end
 
-ene_at, wf_at, x_at = solve_schrodinger(13, 1000, (-3.5, 3.), true)
-plot_solutions(ene_at, wf_at, x_at; scale=0.001, is_at = true)
+# ene_at, wf_at, x_at = solve_schrodinger(13, 1000, (-3.5, 3.), true)
+# plot_solutions(ene_at, wf_at, x_at; scale=0.001, is_at = true)
 
-# ## g-C
-ene_gc, wf_gc, x_gc = solve_schrodinger(14, 1000, (-4., 2.9), false)
-plot_solutions(ene_gc, wf_gc, x_gc; scale = 0.001, is_at = false)
+# # ## g-C
+# ene_gc, wf_gc, x_gc = solve_schrodinger(14, 1000, (-4., 2.9), false)
+# plot_solutions(ene_gc, wf_gc, x_gc; scale = 0.001, is_at = false)

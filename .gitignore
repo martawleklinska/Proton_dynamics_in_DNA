@@ -13,3 +13,4 @@ build_gc_model/
 build_gc_model_tautomeric/
 build_at_model_tautomeric/
 build_at_short_sim/
+moyal_solver/compile_commands.json

@@ -27,20 +27,37 @@ struct MoyalConfig {
 
     int gridX = 2048;
     int gridP = 2048;
-    double ampX = 60.0;   
-    double ampP = 260.0;   
-    
+    double ampX = 60.0;
+    double ampP = 260.0;
+
     double hbar = 1.0;
     double mass = 1836.0;
-    
-    double dt = 0.1;      
+
+    double dt = 10.;
     int timeSteps = 10000;
-    
+
     double x_init  = -1.0;
     double p_init  = 1.0;
     double sigma_x = 0.5;
     double sigma_p = 1.0;
-    
+
     int outputEvery = 500;
     std::string outputDir = "./output/";
+};
+
+
+class Params {
+public:
+    ~Params() = delete;
+    static Params* get_instance(){
+        if (_instance == nullptr){
+            _instance = new Params();
+        }
+        return _instance;
+    }
+    double E0, omega;
+private:
+    Params() = default;
+    static Params* _instance;
+
 };

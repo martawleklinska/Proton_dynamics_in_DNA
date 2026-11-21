@@ -89,6 +89,9 @@ test_continuity(barrier, tautomerical, x_t)
 0.012870124673305842 -0.04565578211748337 0.0619375921034291
 =#
 ##
+using CairoMakie
+include("schrodinger_eqn.jl")
+include("../true_calc_at/schrodinger_eqn.jl")
 function energy_differences()
     ene_at, _, _ = solve_schrodinger(14, 1000, (-3.5, 3.0), true)
     ene_gc, _, _ = solve_schrodinger(14, 1000, (-4.0, 2.9), false)
@@ -106,9 +109,9 @@ function energy_differences()
     ns_gc = 0:(n_gc-1)
 
     fig = Figure(resolution = (1000, 400))
-    ax1 = Axis(fig[1,1], xlabel = L"$n$", ylabel = L"$\delta E $", title = L"\text{A-T}",
+    ax1 = Axis(fig[1,1], xlabel = L"$n$", ylabel = L"$\delta E_n $", title = L"\text{A-T}",
                 xlabelsize = 28, ylabelsize = 28, titlesize = 28, xticklabelsize = 24, yticklabelsize = 24)
-    ax2 = Axis(fig[1,2], xlabel = L"$n$", ylabel = L"$\delta E $", title = L"\text{G-C}",
+    ax2 = Axis(fig[1,2], xlabel = L"$n$", ylabel = L"$\delta E_n $", title = L"\text{G-C}",
                 xlabelsize = 28, ylabelsize = 28, titlesize = 28, xticklabelsize = 24, yticklabelsize = 24)
     # ax1.yticks = [0, 1.0, 2.0, 3.0]
     # ax2.yticks = [0, 1, 2, 3]
@@ -122,10 +125,8 @@ function energy_differences()
     # display(fig)
     return fig
 end
-# energy_differences()
-using CairoMakie
-include("schrodinger_eqn.jl")
-include("../true_calc_at/schrodinger_eqn.jl")
+energy_differences()
+
 function get_coth_approx()
     kb = 3.167e-6
     fig = Figure(size = (1000, 500))

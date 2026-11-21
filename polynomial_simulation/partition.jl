@@ -49,7 +49,7 @@ function get_temp_dependence_Z(;is_at::Bool = true)
     Z1 = [get_quantum_model_Z(T; is_at=is_at) for T in T_range]
     Z2 = [get_quantum_real_Z(T; is_at=is_at) for T in T_range]
     
-    lines!(ax1, T_range, Z1, linewidth=7, label = L"\text{model harmoniczny}", color = color1)
+    lines!(ax1, T_range, Z1, linewidth=7, label = L"\text{model DHO}", color = color1)
     lines!(ax1, T_range, Z2, linewidth=4, linestyle = :dash, label = L"\text{model DFT}", color = color2)
     if is_at==false
         ax1.yticks = [0.0, 0.2, 0.4, 0.6]
@@ -61,7 +61,7 @@ function get_temp_dependence_Z(;is_at::Bool = true)
     return fig
 end
 
-fig = get_temp_dependence_Z(is_at = true)
+fig = get_temp_dependence_Z(is_at = false)
 
 function get_USF(is_HO::Bool;is_at::Bool = true)
     T_range = LinRange(1, 400, 100)
@@ -146,11 +146,11 @@ function get_other_ther_funcs(;is_at::Bool = true)
     Z1 = [get_quantum_model_Z(T; is_at=is_at) for T in T_range]
     Z2 = [get_quantum_real_Z(T; is_at=is_at) for T in T_range]
     
-    lines!(ax1, T_range, Z1, linewidth=7, color = color1, label = L"\text{model harmoniczny}")
+    lines!(ax1, T_range, Z1, linewidth=7, color = color1, label = L"\text{model DHO}")
     lines!(ax1, T_range, Z2, linewidth=4, linestyle = :dash, color = color2, label = L"\text{model DFT}")
 
     Legend(fig[3, 1:2], ax1, framevisible = false, orientation = :horizontal, labelsize = 30)
     save("graphics/term_funcs_at$is_at.pdf", fig)
     return fig
 end
-get_other_ther_funcs(;is_at = false)
+get_other_ther_funcs(;is_at = true)

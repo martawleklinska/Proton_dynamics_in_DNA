@@ -4,13 +4,13 @@
 
 /**
  * @brief Base class for evolution propagators in Strang split-step method
- * Abstract class 
+ * Abstract class
  */
 class Propagator {
     protected:
         const PhaseSpace& phase_space_; ///< Reference to phase space grid
         ComplexMatrix propagator_matrix_; ///< Pre-computed propagation matrix
-    
+
     public:
         /**
          * @brief Constructor
@@ -29,14 +29,14 @@ class Propagator {
          * @param wigner The Wigner function to evolve (modified in-place)
          * @param dt Time step for evolution
          */
-        virtual void apply(ComplexMatrix& wigner, double dt) = 0;
+        virtual void apply(ComplexMatrix& wigner, double dt, double time=0)  = 0;
 
         /**
          * @brief Access to pre-computed propagation matrix
          * @return Const reference to the propagator matrix
          */
         const ComplexMatrix& matrix() const {return propagator_matrix_;}
-    
+
     protected:
         /**
          * @brief Compute the propagation matrix for given time step
@@ -61,7 +61,7 @@ class KineticPropagator : public Propagator {
          */
         KineticPropagator(const PhaseSpace& phase_space, double mass);
 
-        void apply(ComplexMatrix& wigner, double dt) override;
+        void apply(ComplexMatrix& wigner, double dt, double time = 0) override;
 
     protected:
         /**
@@ -84,18 +84,18 @@ class PotentialPropagator : public Propagator {
          * @brief Constructor
          * @param phase_space Reference to phase space configuration
          * @param potential Unique pointer to potential energy function
-         * @param hbar Reduced Planck constant 
+         * @param hbar Reduced Planck constant
          */
         PotentialPropagator(const PhaseSpace& phase_space,
                             std::unique_ptr<Potential> potential,
                             double hbar = 1.0);
-        
+
         /**
          * @brief Apply potential evolution step to Wigner function
          * @param wigner Wigner function to evolve (modified in-place)
          * @param dt Time step for evolution
          */
-        void apply(ComplexMatrix& wigner, double dt) override;
+        void apply(ComplexMatrix& wigner, double dt, double time =0) override;
 
     protected:
         /**

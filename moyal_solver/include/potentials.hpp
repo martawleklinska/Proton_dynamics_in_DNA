@@ -90,15 +90,42 @@ class SlocombeGC : public Potential {
             return std::make_unique<SlocombeGC>();
         }
 };
+
+
+/**
+ * @brief Electric potential
+ */
+class GodbeerElectric : public Potential {
+    public:
+        double alpha = 1.963;
+        double a4 = 0.0207;
+        double a3 = -0.0053;
+        double a2 = -0.0414;
+        double a1 = 0.0158;
+        double a0 = 0.0312;
+
+        double operator()(double v, double t = 0.0) const override {
+            Params* p = Params::get_instance();
+            double E0 = p->E0;
+            double omega = p->omega;
+            double x = v/alpha;
+            double Ub = a4*x * x * x * x + a3*x * x * x + a2*x * x + a1*x + a0;
+            double Ue = -E0 * x * sin(omega * t);
+            return Ub + Ue;
+        }
+        std::unique_ptr<Potential> clone() const override {
+            return std::make_unique<GodbeerAT>();
+        }
+};
 /**
  * @brief free particle potential
  */
 class FreeParticle : public Potential {
 public:
     double operator()(double x, double t = 0.0) const override {
-        return 0.0; 
+        return 0.0;
     }
-    
+
     std::unique_ptr<Potential> clone() const override {
         return std::make_unique<FreeParticle>();
     }
@@ -130,7 +157,7 @@ class ModelGC : public Potential {
             }
             else {
                 return a_tau * x * x + b_tau * x + c_tau;
-            } 
+            }
         }
 
         std::unique_ptr<Potential> clone() const override {
@@ -140,7 +167,7 @@ class ModelGC : public Potential {
 
 class ModelAT : public Potential {
     private:
-    
+
     double a_can = 0.01548757014342916;
     double b_can = 0.0544195348802887;
     double c_can = 0.04817678375503837;
@@ -165,7 +192,7 @@ class ModelAT : public Potential {
             }
             else {
                 return a_tau * x * x + b_tau * x + c_tau;
-            } 
+            }
         }
 
         std::unique_ptr<Potential> clone() const override {
