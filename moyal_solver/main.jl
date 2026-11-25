@@ -1,17 +1,21 @@
 using CairoMakie, DelimitedFiles, Printf
 using StatsBase
 # using GLMakie
-
-const dt = .1  # time step 
+# 0.275-27.45 V/nm
+# # prawdopodobieństwo w danym obszarze
+# transformata fouriera częstotliwościwa - zobaczyć u maćka, co on tam zrobił
+# uśredniony współczynnik transmisji - rys 7
+# reżim nieliniowy i optyki silnych pól (fotochemia) netężenie lasera - I\in (1e10, 1e14) W/cm^2
+const dt = 10.  # time step
 
 function create_wigner_animation(run_sim::Bool = true)
     output_paths = [
-        # "build/output/",  
-        # "masters/moyal_solver/build/output/",               
-        # "moyal_solver/build/output/", 
-        "moyal_solver/build/output/"             
+        "build/output/",
+        # "masters/moyal_solver/build/output/",
+        # "moyal_solver/build/output/",
+        # "moyal_solver/build/output/"
     ]
-    
+
     output_dir = nothing
     for path in output_paths
         if isdir(path)
@@ -20,23 +24,23 @@ function create_wigner_animation(run_sim::Bool = true)
             break
         end
     end
-    
-    wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"), 
-                         readdir(output_dir))
+
+    wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"),
+                         DelimitedFiles.readdir(output_dir))
     sort!(wigner_files)
-    
-    
+
+
     first_file = joinpath(output_dir, wigner_files[1])
     data = readdlm(first_file)
     x_coords, p_coords = data[:, 1], data[:, 2]
-    
+
     x_unique = sort(unique(x_coords))
     p_unique = sort(unique(p_coords))
     nx, np = length(x_unique), length(p_unique)
-    
+
     w_min, w_max = Inf, -Inf
-    sample_files = wigner_files[1:max(1, length(wigner_files)÷10):end]  
-    
+    sample_files = wigner_files[1:max(1, length(wigner_files)):end]
+
     for filename in sample_files
         data = readdlm(joinpath(output_dir, filename))
         w_vals = data[:, 3]
@@ -44,49 +48,49 @@ function create_wigner_animation(run_sim::Bool = true)
         w_max = max(w_max, maximum(w_vals))
     end
     println("Wigner range: $(round(w_min, digits=4)) to $(round(w_max, digits=4))")
-    
+
     animation_files = wigner_files[1:1:end]
     n_frames = length(animation_files)
-        
+
     fig = Figure(size = (900, 700), fontsize = 16)
-    
+
     time_obs = Observable("t = 0.0")
     wigner_obs = Observable(zeros(nx, np))
-    
+
     if run_sim
-        ax = Axis(fig[1, 1], 
-                xlabel = L"\text{Położenie}\; x", 
+        ax = Axis(fig[1, 1],
+                xlabel = L"\text{Położenie}\; x",
                 ylabel = L"\text{Pęd} \;p",
                 title = time_obs,
                 titlesize = 25,
                 limits = ((-5., 5.), (-12., 12.)),
                 xlabelsize = 25,
                 ylabelsize = 25)
-        
+
         hm = heatmap!(ax, x_unique, p_unique, wigner_obs,
                         colormap = :RdBu,
                         colorrange = (-0.2, 0.2))
 
         Colorbar(fig[1, 2], hm, label = L"\varrho(x,p; t)", labelsize = 25)
-        
-        gif_filename = "moyal_solver/graphics/GC/wdf_evolution.gif"
-        record(fig, gif_filename, 1:n_frames; framerate = 8) do frame_idx
+
+        gif_filename = "graphics/GC/wdf_evolution.gif"
+        record(fig, gif_filename, 1:n_frames; framerate =5) do frame_idx
             filename = animation_files[frame_idx]
-            
+
             try
                 step_str = match(r"wigner_(\d+)\.dat", filename).captures[1]
                 step = parse(Int, step_str)
                 time_val = step * dt
-                
+
                 data = readdlm(joinpath(output_dir, filename))
                 wigner_real = data[:, 3]
-                
+
                 W = reshape(wigner_real, np, nx)'
                 W_vis = W
-                
+
                 time_obs[] = @sprintf("Funkcja Wignera (t = %.3f)", time_val)
                 wigner_obs[] = W_vis
-                
+
                 if frame_idx % max(1, n_frames÷20) == 0
                     progress = round(100 * frame_idx / n_frames, digits=1)
                     println("Progress: $progress% (frame $frame_idx/$n_frames)")
@@ -98,7 +102,7 @@ function create_wigner_animation(run_sim::Bool = true)
     end
 end
 
-create_wigner_animation()
+# create_wigner_animation()
 ##
 function model_at(x)
     a_can, b_can, c_can = 0.01548757014342916, 0.0544195348802887, 0.04817678375503837
@@ -108,7 +112,7 @@ function model_at(x)
         return a_can .* x .^ 2 + b_can .* x + c_can
     elseif x < 1.21
         return a_bar .* x .^ 2 + b_bar .* x + c_bar
-    else 
+    else
         return a_tau .* x .^ 2 + b_tau .* x + c_tau
     end
 end
@@ -122,7 +126,7 @@ function model_gc(x)
         return a_can .* x .^ 2 + b_can .* x + c_can .-0.0018
     elseif x < 1.15
         return a_bar .* x .^ 2 + b_bar .* x + c_bar .-0.0018
-    else 
+    else
         return a_tau .* x .^ 2 + b_tau .* x + c_tau .-0.0018
     end
 end
@@ -135,7 +139,7 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
     end
     isdir(output_dir) || error("Output directory not found: $output_dir")
 
-    wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"), 
+    wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"),
                          readdir(output_dir))
     sort!(wigner_files)
 
@@ -183,25 +187,25 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
     println("Wigner range: $(round(w_min, digits=4)) to $(round(w_max, digits=4))")
 
     # =========== cztery pierwsze snapshoty ==========================
-    wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"), 
+    wigner_files = filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"),
                          readdir(output_dir))
     sort!(wigner_files)
     snap4        = wigner_files[1:40:min(1000, length(wigner_files))]
     # snap4        = wigner_files[1:6:min(800, length(wigner_files))]
 
-    fig = Figure(size=(1000, 1200)) # for long sims 
+    fig = Figure(size=(1000, 1200)) # for long sims
     # fig = Figure(size = (900, 800)) # short sims
     β = 0.01
     wigner_scale = ReversibleScale(
-        w ->  asinh(w / β) / log(10),  
-        w -> β * sinh(log(10) * w)     
+        w ->  asinh(w / β) / log(10),
+        w -> β * sinh(log(10) * w)
     )
 
     for (idx, filename) in enumerate(snap4)
         row, col = divrem(idx - 1, 2) .+ 1          # (1,1) (1,2) (2,1) (2,2)
         titles = [L"t = 0.0 \text{ a.u.}", L"t = 2\times 10^3 \text{ a.u.}", L"t = 4\times 10^3\text{ a.u.}", L"t = 6\times 10^3\text{ a.u.}", L"t = 8\times 10^3\text{ a.u.}", L"t = 10\times 10^3\text{ a.u.}"]
         # titles = [L"t = 0.0 \text{ a.u.}", L"t = 200.0 \text{ a.u.}", L"t = 400.0\text{ a.u.}", L"t = 600.0\text{ a.u.}"]
-        
+
         step     = parse(Int, match(r"wigner_(\d+)\.dat", filename).captures[1])
         t_val    = step * dt
         W        = reshape(readdlm(joinpath(output_dir, filename))[:, 3], np, nx)'
@@ -226,7 +230,7 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
                       colorrange = (-0.32, 0.32))
 
         contour!(ax, x_unique, p_unique, H';
-                 levels    = levels,      
+                 levels    = levels,
                  linewidth = 1.2,
                  color     = :gray,
                  alpha     = 0.4)
@@ -236,7 +240,7 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
                              labelsize = 30, ticks = [-0.2, -0.1, 0.0, 0.1, 0.2], ticklabelsize = 25)
     end
 
-    out_dir  = "moyal_solver/graphics/$label"
+    out_dir  = "/home/marta/Documents/Proton_dynamics_in_DNA/moyal_solver/graphics/$label"
     mkpath(out_dir)
     out_file = joinpath(out_dir, "wigner_snapshots_model_AT_tau_init.png")
     # out_file = joinpath(out_dir, "wigner_snapshots_model_short_sim.png")
@@ -244,7 +248,7 @@ function plot_wigner_snapshots(; is_harmonic::Bool=false, is_gc::Bool=false, is_
     println("Zapisano: $out_file")
 end
 
-plot_wigner_snapshots(; is_harmonic=false, is_gc=true, is_at=false)##
+# plot_wigner_snapshots(; is_harmonic=false, is_gc=true, is_at=false)##
 ##
 function create_nonclassicality_plot(;is_at::Bool = true, isnot_sole_nonclassicality::Bool = false)
     stats_file = is_at ? "moyal_solver/build_at_model/output/stats.dat" : "moyal_solver/build_gc_model/output/stats.dat"
@@ -253,13 +257,13 @@ function create_nonclassicality_plot(;is_at::Bool = true, isnot_sole_nonclassica
         return nothing
     end
     nonclass_filename = is_at ? "moyal_solver/graphics/AT/nonclassicality.pdf" : "moyal_solver/graphics/GC/nonclassicality.pdf"
-    
+
     data = readdlm(stats_file, skipstart = 1)
     t = data[:, 2]
     x = data[:, 3]
     p = data[:, 4]
-    delta = size(data, 2) >= 8 ? data[:, 8] : zeros(length(t))  
-    
+    delta = size(data, 2) >= 8 ? data[:, 8] : zeros(length(t))
+
     fig = Figure(size = (1000, 500))
     ## ====== axis delta ========
     ax = Axis(fig[1, 1],
@@ -272,16 +276,16 @@ function create_nonclassicality_plot(;is_at::Bool = true, isnot_sole_nonclassica
     if isnot_sole_nonclassicality
         ## ====== axis x ========
         ax1_color = :royalblue1
-        ax1 = Axis(fig[1,1], xlabel = L"t\; \;(10^3\text{ a.u.})", ylabel = L"\langle x\rangle\; (\text{a.u.})", 
-        xlabelsize = 35, ylabelsize = 35, xticklabelsize = 30, yticklabelsize = 30, yaxisposition = :right, 
+        ax1 = Axis(fig[1,1], xlabel = L"t\; \;(10^3\text{ a.u.})", ylabel = L"\langle x\rangle\; (\text{a.u.})",
+        xlabelsize = 35, ylabelsize = 35, xticklabelsize = 30, yticklabelsize = 30, yaxisposition = :right,
         yticklabelcolor = ax1_color, ylabelcolor = ax1_color, ytickcolor = ax1_color, ylabelpadding  = 70)
-        
+
         hidexdecorations!(ax1)
 
         ## ====== axis p ========
         ax2_color = :crimson
         ax2 = Axis(fig[1,1], ylabel = L"\langle p \rangle\; \text{(a.u.)}", ylabelsize = 35, titlesize = 30,
-        yticklabelsize = 30, yaxisposition = :right, rightspinecolor = ax2_color, 
+        yticklabelsize = 30, yaxisposition = :right, rightspinecolor = ax2_color,
         yticklabelcolor = ax2_color, ylabelcolor = ax2_color, ytickcolor = ax2_color)
         hidexdecorations!(ax2)
         if is_at
@@ -289,19 +293,19 @@ function create_nonclassicality_plot(;is_at::Bool = true, isnot_sole_nonclassica
             ylims!(ax2, -7.5, 9.0) # for at
         else
             ylims!(ax1, -4.2, 0.0)
-            ylims!(ax2, -9.5, 13.0) # for gc    
+            ylims!(ax2, -9.5, 13.0) # for gc
         end
             ## exp vals
         lines!(ax1, t/1e03, x, color = :royalblue1, linewidth = 4)
         lines!(ax2, t/1e03, p, color = :crimson, linewidth = 4)
         nonclass_filename = is_at ? "moyal_solver/graphics/AT/nonclassicality_exp.pdf" : "moyal_solver/graphics/GC/nonclassicality_exp.pdf"
     end
-    ## ==== delta 
+    ## ==== delta
     lines!(ax, t/1e03, delta, linewidth = 6, color = :purple)
     hlines!(ax, [0], color = :black, linestyle = :dash, alpha = 0.5)
-    
+
     # display(fig)
-    
+
     nonclass_dir = dirname(nonclass_filename)
     if !isdir(nonclass_dir)
         mkpath(nonclass_dir)
@@ -310,7 +314,7 @@ function create_nonclassicality_plot(;is_at::Bool = true, isnot_sole_nonclassica
     save(nonclass_filename, fig)
     return fig
 end
-create_nonclassicality_plot(;is_at = true, isnot_sole_nonclassicality = true)
+# create_nonclassicality_plot(;is_at = true, isnot_sole_nonclassicality = true)
 ##
 alpha = 1.963
 a4 = 0.0207
@@ -318,41 +322,41 @@ a3 = -0.0053
 a2 = -0.0414
 a1 = 0.0158
 a0 = 0.0312
-  
+
 
 function plot_Godbeer_AT_potential()
     x_unique = range(-3.25, 2.9, 300)
     p_unique = range(-15.5, 15.5, 200)
     # v_unique = x_unique./alpha
-    
-    t = 0.0  
-    # Vx = @. a4 * v_unique^4 + a3 * v_unique^3 + a2 * v_unique^2 + a1 * v_unique + a0 
+
+    t = 0.0
+    # Vx = @. a4 * v_unique^4 + a3 * v_unique^3 + a2 * v_unique^2 + a1 * v_unique + a0
     m = 1836
     H = [(p^2)/(2m) + model_at(x) for p in p_unique, x in x_unique]
-    
+
     Emin = 0
-    Emax = 0 + 0.1  
+    Emax = 0 + 0.1
     levels = range(Emin, Emax, length=15)
-    
+
     fig = Figure(size=(1000, 400))
-    
-    ax1 = Axis(fig[1,1], 
-               xlabel = L"$x$ \text{ (a.u.)}", 
+
+    ax1 = Axis(fig[1,1],
+               xlabel = L"$x$ \text{ (a.u.)}",
                ylabel = L"U^{\mathrm{A-T}}(x) \; \text{(a.u.)}",
                title = L"\text{Przybliżenie harmoniczne A-T}",
-               xlabelsize = 27, 
+               xlabelsize = 27,
                ylabelsize = 27, titlesize = 25, xticklabelsize = 20, yticklabelsize = 20,
                limits = ((-3.25, 2.9), (-0.001, 0.035)))
     lines!(ax1, x_unique, model_at, linewidth=3, color=:blue)
-    
-    ax2 = Axis(fig[1,2], 
-               xlabel = L"$x$ \text{ (a.u.)}", 
+
+    ax2 = Axis(fig[1,2],
+               xlabel = L"$x$ \text{ (a.u.)}",
                ylabel = L"$p$ \text{ (a.u.)}",
                title = L"\text{Hamiltonian w przestrzeni fazowej}",
                xlabelsize = 27,limits = ((-2.95, 2.8), (-15.5, 15.5)),
                ylabelsize = 27, titlesize = 25, xticklabelsize = 20, yticklabelsize = 20)
     contour!(ax2, x_unique, p_unique, H', levels=levels, linewidth=1.5)
-    
+
 # bands symbolizing Ωs
     Ω_C = -3.3:0.1:-0.5
     Ω_B = -0.5:0.1:1.2
@@ -360,17 +364,17 @@ function plot_Godbeer_AT_potential()
     lines!(ax1, Ω_C, [-0.0005], color = :lightskyblue, linewidth = 8.)
     lines!(ax1, Ω_T, [-0.0005], color = :springgreen4, linewidth = 8.)
     lines!(ax1, Ω_B, [-0.0005], color = :gray60, linewidth = 8.)
-    
+
     text!(ax1, -1.9, 0.003; text =  L"\Omega_{\mathrm{C}}", fontsize = 25)
     text!(ax1, 0.2, 0.003; text =  L"\Omega_{\mathrm{B}}", fontsize = 25)
     text!(ax1, 1.85, 0.003; text =  L"\Omega_{\mathrm{T}}", fontsize = 25)
-    
+
     display(fig)
     save("moyal_solver/graphics/hamiltonian_model_at.pdf", fig)
     return fig
 end
 
-plot_Godbeer_AT_potential()
+# plot_Godbeer_AT_potential()
 
 ##
 function plot_Slocombe_GC_potential()
@@ -383,19 +387,19 @@ function plot_Slocombe_GC_potential()
     m = 1836
     x_unique = range(-4.4, 2.6, 300)
     p_unique = range(-15.5, 15.5, 200)
-    
-    t = 0.0  
+
+    t = 0.0
     Vx = @. V1 * (exp(-2 * a1 * (x_unique - r1)) - 2 * exp(-a1 * (x_unique - r1))) + V2 * (exp(-2 * a2 * (r2 - x_unique)) - 2 * exp(-a2 * (r2 - x_unique))) + 0.166 + 0.00019
     H = [(p^2)/(2m) + model_gc(x) for p in p_unique, x in x_unique]
-    
+
     Emin = 0
-    Emax = 0 + 0.1  
+    Emax = 0 + 0.1
     levels = range(Emin, Emax, length=15)
-    
+
     fig = Figure(size=(1000, 400))
-    
-    ax1 = Axis(fig[1,1], 
-               xlabel = L"$x$ \text{ (a.u.)}", 
+
+    ax1 = Axis(fig[1,1],
+               xlabel = L"$x$ \text{ (a.u.)}",
                ylabel = L"U^{\mathrm{G-C}}(x) \; \text{(a.u.)}",
                title = L"\text{Przybliżenie harmoniczne G-C}",
                xlabelsize = 27,
@@ -404,8 +408,8 @@ function plot_Slocombe_GC_potential()
     lines!(ax1, x_unique, model_gc, linewidth=3, color=:blue)
     # text!(ax1, -3.7, 0.024; text = L"\text{(a)}", fontsize = 30)
 
-    ax2 = Axis(fig[1,2], 
-               xlabel = L"$x$ \text{ (a.u.)}", 
+    ax2 = Axis(fig[1,2],
+               xlabel = L"$x$ \text{ (a.u.)}",
                ylabel = L"$p$ \text{ (a.u.)}",
                title = L"\text{Hamiltonian w przestrzeni fazowej}",
                xlabelsize = 27,limits = ((-3.8, 2.4), (-15.5, 15.5)),
@@ -418,16 +422,16 @@ function plot_Slocombe_GC_potential()
     lines!(ax1, Ω_C, [-0.0005], color = :orange, linewidth = 8.)
     lines!(ax1, Ω_T, [-0.0005], color = :plum2, linewidth = 8.)
     lines!(ax1, Ω_B, [-0.0005], color = :gray60, linewidth = 8.)
-    
+
     text!(ax1, -2.7, 0.0015; text =  L"\Omega_{\mathrm{C}}", fontsize = 25)
     text!(ax1, -0.1, 0.0015; text =  L"\Omega_{\mathrm{B}}", fontsize = 25)
     text!(ax1, 1.7, 0.0015; text =  L"\Omega_{\mathrm{T}}", fontsize = 25)
-    
+
     # display(fig)
     save("moyal_solver/graphics/hamiltonian_model_gc.pdf", fig)
     return fig
 end
-plot_Slocombe_GC_potential()
+# plot_Slocombe_GC_potential()
 ## exp values
 
 function get_exp_vals()
@@ -435,28 +439,28 @@ function get_exp_vals()
     t = data[:, 2]
     x = data[:, 3]
     p = data[:, 4]
-    
+
     fig = Figure(size = (1000, 500))
     ax1_color = :royalblue1
-    ax = Axis(fig[1,1], xlabel = L"t\; \;(10^3\text{ a.u.})", ylabel = L"\langle x\rangle\; (\text{a.u.})", 
+    ax = Axis(fig[1,1], xlabel = L"t\; \;(10^3\text{ a.u.})", ylabel = L"\langle x\rangle\; (\text{a.u.})",
     xlabelsize = 40, ylabelsize = 40, xticklabelsize = 30, yticklabelsize = 30,
-    leftspinecolor = ax1_color, yaxisposition = :left, 
+    leftspinecolor = ax1_color, yaxisposition = :left,
     yticklabelcolor = ax1_color, ylabelcolor = ax1_color, ytickcolor = ax1_color)
     ax2_color = :crimson
     ax2 = Axis(fig[1,1], ylabel = L"\langle p \rangle\; \text{(a.u.)}", ylabelsize = 40, titlesize = 30,
-    yticklabelsize = 30, yaxisposition = :right, rightspinecolor = ax2_color, 
+    yticklabelsize = 30, yaxisposition = :right, rightspinecolor = ax2_color,
     yticklabelcolor = ax2_color, ylabelcolor = ax2_color, ytickcolor = ax2_color)
     hidexdecorations!(ax2)
     # ylims!(ax2, 8, 10)
-    
+
     lines!(ax, t/1e03, x, color = ax1_color, linewidth = 4)
     lines!(ax2, t/1e03, p, color = ax2_color, linewidth = 4)
-    
+
     display(fig)
     # save("moyal_solver/graphics/GC/exp_vals.pdf", fig)
 end
 
-get_exp_vals()
+# get_exp_vals()
 
 ## create trajectory of xp values
 function get_traj_of_exp_vals(is_at::Bool = true)
@@ -464,21 +468,21 @@ function get_traj_of_exp_vals(is_at::Bool = true)
         m = 1836
         x_unique = range(-3.8, 2.8, 300)
         p_unique = range(-12.5, 12.5, 200)
-        
-        t = 0.0  
+
+        t = 0.0
         Emin = 0
-        Emax = 0 + 0.1  
+        Emax = 0 + 0.1
         levels = range(Emin, Emax, length=20)
-        
+
     else
         x_unique = range(-4.15, 2.8, 300)
         p_unique = range(-12.5, 12.5, 200)
-        
-        t = 0.0  
+
+        t = 0.0
         m = 1836
-        
+
         Emin = 0
-        Emax = 0 + 0.1  
+        Emax = 0 + 0.1
         levels = range(Emin, Emax, length=20)
     end
     H = is_at ? [(p^2)/(2m) + model_at(x) for p in p_unique, x in x_unique] : [(p^2)/(2m) + model_gc(x) for p in p_unique, x in x_unique]
@@ -486,16 +490,16 @@ function get_traj_of_exp_vals(is_at::Bool = true)
     t = data[:, 2]
     x = data[:, 3]
     p = data[:, 4]
-    
-    contour_cmap = :viridis                  
-    trajectory_color = (:midnightblue, 0.9)   
-    start_point_color = :coral1              
+
+    contour_cmap = :viridis
+    trajectory_color = (:midnightblue, 0.9)
+    start_point_color = :coral1
     # -------------------------------
 
     fig = Figure(size=(800, 500))
     title = is_at ? L"\text{A-T}" : L"\text{G-C}"
-    ax2 = Axis(fig[1,1], 
-               xlabel = L"x \; \text{(a.u.)}", 
+    ax2 = Axis(fig[1,1],
+               xlabel = L"x \; \text{(a.u.)}",
                ylabel = L"p \; (\text{a.u.})",
                title = title,
                xlabelsize = 30,
@@ -503,15 +507,15 @@ function get_traj_of_exp_vals(is_at::Bool = true)
                xticklabelsize = 24, yticklabelsize = 24,
                limits = is_at ? ((-2.95, 2.8), (-12.5, 12.5)) :  ((-4.1, 2.4), (-12.5, 12.5))
                )
-               
+
     contour!(ax2, x_unique, p_unique, H', levels=levels, linewidth=1.2, alpha = 0.4, colormap = contour_cmap)
-    
+
     lines!(ax2, x, p, label = "trajektoria wartości oczekiwanych", color = trajectory_color, linewidth = 3.5)
-    
+
     scatter!(ax2, [-1.1], [5.4], color=start_point_color, markersize=15, label="centrum początkowego gaussianu")
-    
+
     Legend(fig[2,1], ax2, position=:lb, framevisible = false, labelsize = 24, orientation = :horizontal, nbanks = 2)
-    
+
     display(fig)
     if is_at
         save("moyal_solver/graphics/AT/trajectory.pdf", fig)
@@ -520,13 +524,13 @@ function get_traj_of_exp_vals(is_at::Bool = true)
     end
     return fig
 end
-get_traj_of_exp_vals(true)
+# get_traj_of_exp_vals(true)
 ##
 function get_traj_harmonic_oscillator()
     x_unique = range(-5.2, 5.2, 200)
     p_unique = range(-5.2, 5.2, 200)
     m = 1
-    H = [(p.^2)/(2m) + 0.5 * x.^2 for p in p_unique, x in x_unique] 
+    H = [(p.^2)/(2m) + 0.5 * x.^2 for p in p_unique, x in x_unique]
     data = readdlm("moyal_solver/build2_HO/output/stats.dat", skipstart = 1)
     t = data[:, 2]
     x = data[:, 3]
@@ -534,12 +538,12 @@ function get_traj_harmonic_oscillator()
     Emin = 0
     Emax = 0 + 7.
     levels = range(Emin, Emax, length=15)
-    contour_cmap = :viridis                  
-    trajectory_color = (:midnightblue, 0.9)   
-    start_point_color = :coral1  
+    contour_cmap = :viridis
+    trajectory_color = (:midnightblue, 0.9)
+    start_point_color = :coral1
     fig = Figure(size=(800, 500))
-    ax2 = Axis(fig[1,1], 
-               xlabel = L"x \; \text{(a.u.)}", 
+    ax2 = Axis(fig[1,1],
+               xlabel = L"x \; \text{(a.u.)}",
                ylabel = L"p \; (\text{a.u.})",
             #    title = title,
                xlabelsize = 25,
@@ -549,35 +553,35 @@ function get_traj_harmonic_oscillator()
                )
     contour!(ax2, x_unique, p_unique, H', levels=levels, linewidth=1.5, alpha = 0.5, colormap = contour_cmap)
     lines!(ax2, x, p, label = "trajekroria wartości oczekiwanych", color = trajectory_color, linewidth = 3.5)
-    
+
     scatter!(ax2, [-1.0], [1.], color=start_point_color, markersize=15, label="centrum początkowego gaussianu")
     Legend(fig[2,1], ax2, position=:lb, framevisible = false, labelsize = 24, orientation = :horizontal, nbanks = 2)
     save("moyal_solver/graphics/HO_trajectory.pdf", fig)
     return fig
 end
-get_traj_harmonic_oscillator()
-## 3 D WDF 
+# get_traj_harmonic_oscillator()
+## 3 D WDF
 
-using GLMakie
-using DelimitedFiles
+# using GLMakie
+# using DelimitedFiles
 
 function plot_wigner_3d(x_coords, p_coords, W;
                         scaling_factor=0.3,
                         colorrange=(-0.32, 0.32))
-    
+
     α = scaling_factor
     W_scaled = sign.(W) .* asinh.(abs.(W) / α) * α
 
     GLMakie.activate!()
-    
+
     β = 0.01
     wigner_scale = ReversibleScale(
-        w ->  asinh(w / β) / log(10),   
-        w -> β * sinh(log(10) * w)      
+        w ->  asinh(w / β) / log(10),
+        w -> β * sinh(log(10) * w)
     )
 
     fig = Figure(size=(1200, 800))
-    
+
     # Definiujemy limity jawnie, aby użyć ich do pozycjonowania ścianek
     x_lims = (-3.95, 2.45)
     p_lims = (-14.5, 14.5)
@@ -600,7 +604,7 @@ function plot_wigner_3d(x_coords, p_coords, W;
                  zlabelsize=30,
                  limits = (x_lims, p_lims, z_lims),
                  )
-    
+
     # Główny wykres powierzchniowy funkcji Wignera
     surf = surface!(ax3d, x_coords, p_coords, W_scaled,
                    colormap=:RdBu,
@@ -609,7 +613,7 @@ function plot_wigner_3d(x_coords, p_coords, W;
                    shading=true,
                    transparency=true,
                    alpha=0.8)
-    
+
     # Mapowanie płaskie (podłoga)
     z_offset = z_lims[1]
     Z_flat = fill(z_offset, length(x_coords), length(p_coords))
@@ -620,16 +624,16 @@ function plot_wigner_3d(x_coords, p_coords, W;
                            colorrange=colorrange,
                            shading=false,
                            transparency=false)
-    
+
     # --- OBLICZANIE ROZKŁADÓW BRZEGOWYCH (Całkowanie numeryczne) ---
     # KROKI siatki (zakładamy równomierną siatkę)
     dx = x_coords[2] - x_coords[1]
     dp = p_coords[2] - p_coords[1]
-    
+
     # P(x) = \int W(x,p) dp (suma wzdłuż kolumn/wierszy pędu)
     # W ma wymiary (nx, np), więc sumujemy po drugim wymiarze (p)
     P_x = sum(W, dims=2)[:] .* dp
-    
+
     # P(p) = \int W(x,p) dx
     # Sumujemy po pierwszym wymiarze (x)
     P_p = sum(W, dims=1)[:] .* dx
@@ -641,14 +645,14 @@ function plot_wigner_3d(x_coords, p_coords, W;
     # --- RYSOWANIE NA ŚCIANKACH ---
     # 1. Rozkład położenia P(x) na tylnej ściance (p = p_lims[2])
     p_wall = fill(p_lims[2], length(x_coords))
-    lines!(ax3d, x_coords, p_wall, P_x_plot.+0.32, 
+    lines!(ax3d, x_coords, p_wall, P_x_plot.+0.32,
            color=:black, linewidth=4, label=L"P(x)")
-    
+
     # 2. Rozkład pędu P(p) na lewej ściance (x = x_lims[1])
     x_wall = fill(x_lims[2], length(p_coords))
-    lines!(ax3d, x_wall, p_coords, P_p_plot.+0.32, 
+    lines!(ax3d, x_wall, p_coords, P_p_plot.+0.32,
            color=:darkred, linewidth=4, label=L"P(p)")
-    
+
     # ---
     Colorbar(fig[1, 2], surf;
              label=L"\varrho(x,p; t)",
@@ -660,23 +664,23 @@ end
 function load_and_plot_wigner_3d(filename; kwargs...)
     data = readdlm(filename)
     x_coords = data[:, 1]
-    p_coords = data[:, 2] 
+    p_coords = data[:, 2]
     wigner_real = data[:, 3]
-    
+
     x_unique = sort(unique(x_coords))
     p_unique = sort(unique(p_coords))
     nx, np = length(x_unique), length(p_unique)
-    
+
     W = reshape(wigner_real, np, nx)'
 
     return plot_wigner_3d(x_unique, p_unique, W;
                           kwargs...)
 end
 
-fig, ax3d = load_and_plot_wigner_3d("moyal_solver/build_gc_model/output/wigner_00000096000.dat")
+# fig, ax3d = load_and_plot_wigner_3d("moyal_solver/build_gc_model/output/wigner_00000096000.dat")
 # fig, ax3d = load_and_plot_wigner_3d("moyal_solver/build_godbeer_higher_p0/output/wigner_00000096200.dat")
-display(fig)
-save("moyal_solver/graphics/GC/WDF_3d.png", fig)
+#display(fig)
+#save("moyal_solver/graphics/GC/WDF_3d.png", fig)
 
 ## function that determines what percent of the WDF is in the canonical form / barrier / tautomerical form
 function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
@@ -866,7 +870,7 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
         else
             save("moyal_solver/graphics/AT/fraction_wdf_not_normalized.pdf", fig1)
             save("moyal_solver/graphics/AT/fraction_wdf.pdf", fig2)
-            save("moyal_solver/graphics/AT/negativity_wdf.pdf", fig3)    
+            save("moyal_solver/graphics/AT/negativity_wdf.pdf", fig3)
         end
     else
         if is_tau_init
@@ -876,7 +880,7 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
         else
             save("moyal_solver/graphics/GC/fraction_wdf_not_normalized.pdf", fig1)
             save("moyal_solver/graphics/GC/fraction_wdf.pdf", fig2)
-            save("moyal_solver/graphics/GC/negativity_wdf.pdf", fig3)    
+            save("moyal_solver/graphics/GC/negativity_wdf.pdf", fig3)
         end
     end
     return (
@@ -885,7 +889,7 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
         Neg_total
     )
 end
-get_percent_of_WDF(is_at = true, is_tau_init = false)
+# get_percent_of_WDF(is_at = true, is_tau_init = false)
 
 ## FFT delta
 using FFTW
@@ -950,7 +954,7 @@ function get_fft_delta(; is_at::Bool = true, isnot_sole_nonclassicality::Bool = 
     freqs      = fftfreq(N, 1 / dt)       # wektor częstotliwości [1/jednostka czasu]
 
     # Jednostronne widmo amplitudowe (f >= 0)
-    half      = freqs .>= 0         
+    half      = freqs .>= 0
     freqs_pos = freqs[half]
     power     = abs.(delta_fft[half])
     power[2:end] .*= 2               # kompensacja jednostronności
@@ -1012,4 +1016,75 @@ function get_fft_delta(; is_at::Bool = true, isnot_sole_nonclassicality::Bool = 
     println("Zapisano: $nonclass_filename")
     return fig
 end
-get_fft_delta()
+# get_fft_delta()
+
+
+# ===== function that plots the potential function in time =====
+function get_potential_simulation()
+    E0005 = 0.0005
+    E01 = 0.01
+    E02 = 0.02
+    E03 = 0.03
+    E04 = 0.04
+    E05 = 0.05
+    alpha = 1.963
+    omega = 0.00024189
+    atomic_time_per_ps = 41_341.37333518211
+    a = 0.02069;
+    b = -0.005255;
+    c = -0.04138;
+    d = 0.01577;
+    e = 0.03
+    v = range(-2, 2, length = 100)
+    t_ps = range(0, 1, length = 50)
+    x = v .* alpha
+    Vx = @. a * v^4 + b * v^3 + c * v^2 + d * v + e
+
+    potential_01 = Observable(copy(Vx))
+    potential_02 = Observable(copy(Vx))
+    potential_03 = Observable(copy(Vx))
+    potential_04 = Observable(copy(Vx))
+    potential_05 = Observable(copy(Vx))
+    potential_0005 = Observable(copy(Vx))
+    title = Observable("")
+    fig = Figure(size = (900, 600))
+    ax = Axis(fig[1, 1];
+        xlabel = L"x \; \text{(a.u.)}",
+        ylabel = L"U(x,t) = U_{\text{b}}(x)+U_{\text{e}}(x,t) \; \text{(a.u.)}",
+        title = title,
+        xlabelsize = 30,
+        titlesize = 27,
+        ylabelsize = 30,
+        xticklabelsize=20,
+        yticklabelsize =20,
+    )
+    lines!(ax, x, potential_0005; color = :crimson, linewidth = 2, label = L"E_0=0.0005\;\text{a.u.}")
+    lines!(ax, x, potential_01; color = :navajowhite, linewidth = 2, label = L"E_0=0.01\;\text{a.u.}")
+    lines!(ax, x, potential_02; color = :orangered3, linewidth = 2, label = L"E_0=0.0005\;\text{a.u.}")
+    lines!(ax, x, potential_03; color = :gold4, linewidth = 2, label = L"E_0=0.01\;\text{a.u.}")
+    lines!(ax, x, potential_04; color = :chartreuse4, linewidth = 2, label = L"E_0=0.01\;\text{a.u.}")
+    lines!(ax, x, potential_05; color = :cyan2, linewidth = 2, label = L"E_0=0.0005\;\text{a.u.}")
+
+    lines!(ax, x, Vx; color = :steelblue, linewidth = 2, linestyle = :dash, label = L"E_0 = 0; \; U_{\text{b}}(x)")
+    axislegend(ax; position = :rt, labelsize=25, framevisible = false)
+
+    field_bound = abs(E05) * maximum(abs, x)
+    ylims!(ax, minimum(Vx) - field_bound, maximum(Vx) + field_bound)
+    xlims!(ax, first(x), last(x))
+
+    gif_filename = "graphics/potential.gif"
+    mkpath(dirname(gif_filename))
+    record(fig, gif_filename, eachindex(t_ps); framerate = 10) do frame
+        time_ps = t_ps[frame]
+        time_au = time_ps * atomic_time_per_ps
+        potential_0005[] = Vx .- E0005 .* x .* sin(omega * time_au)
+        potential_01[] = Vx .- E01 .* x .* sin(omega * time_au)
+        potential_02[] = Vx .- E02 .* x .* sin(omega * time_au)
+        potential_03[] = Vx .- E03 .* x .* sin(omega * time_au)
+        potential_04[] = Vx .- E04 .* x .* sin(omega * time_au)
+        potential_05[] = Vx .- E05 .* x .* sin(omega * time_au)
+        title[] = "Potential evolution (t = $(round(time_ps, digits = 3)) ps)"
+    end
+    return gif_filename
+end
+get_potential_simulation()

@@ -98,18 +98,18 @@ class SlocombeGC : public Potential {
 class GodbeerElectric : public Potential {
     public:
         double alpha = 1.963;
-        double a4 = 0.0207;
-        double a3 = -0.0053;
-        double a2 = -0.0414;
-        double a1 = 0.0158;
-        double a0 = 0.0312;
+        double a = 0.02069;
+        double b = -0.005255;
+        double c = -0.04138;
+        double d = 0.01577;
+        double e = 0.03;
 
         double operator()(double v, double t = 0.0) const override {
             Params* p = Params::get_instance();
             double E0 = p->E0;
             double omega = p->omega;
             double x = v/alpha;
-            double Ub = a4*x * x * x * x + a3*x * x * x + a2*x * x + a1*x + a0;
+            double Ub = a*x * x * x * x + b*x * x * x + c*x * x + d*x + e;
             double Ue = -E0 * x * sin(omega * t);
             return Ub + Ue;
         }
