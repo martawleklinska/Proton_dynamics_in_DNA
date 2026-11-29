@@ -1,9 +1,0 @@
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/moyal_solver.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/main.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/test.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/edit_cache.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/rebuild_cache.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/list_install_components.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/install.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/install/local.dir
-/home/marta/Documents/code/Proton_dynamics_in_DNA/moyal_solver/build_01/CMakeFiles/install/strip.dir

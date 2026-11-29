@@ -1,2 +1,0 @@
-/usr/bin/ar qc libmoyal_solver.a CMakeFiles/moyal_solver.dir/src/phase_space.cpp.o CMakeFiles/moyal_solver.dir/src/wigner_df.cpp.o CMakeFiles/moyal_solver.dir/src/propagators.cpp.o CMakeFiles/moyal_solver.dir/src/moyal_solver.cpp.o
-/usr/bin/ranlib libmoyal_solver.a
