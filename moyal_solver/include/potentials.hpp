@@ -107,10 +107,10 @@ class GodbeerElectric : public Potential {
         double operator()(double v, double t = 0.0) const override {
             Params* p = Params::get_instance();
             double E0 = p->E0;
-            double omega = p->omega;
+            double nu = p->nu;
             double x = v/alpha;
             double Ub = a*x * x * x * x + b*x * x * x + c*x * x + d*x + e;
-            double Ue = -E0 * x * sin(omega * t);
+            double Ue = -E0 * x * sin(2*M_PI*nu * t);
             return Ub + Ue;
         }
         std::unique_ptr<Potential> clone() const override {

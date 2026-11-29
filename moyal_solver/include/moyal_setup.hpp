@@ -34,14 +34,14 @@ struct MoyalConfig {
     double mass = 1836.0;
 
     double dt = 10.;
-    int timeSteps = 10000;
+    int timeSteps = 20000;
 
     double x_init  = -1.0;
     double p_init  = 1.0;
     double sigma_x = 0.5;
     double sigma_p = 1.0;
 
-    int outputEvery = 500;
+    int outputEvery = 100;
     std::string outputDir = "./output/";
 };
 
@@ -55,7 +55,7 @@ public:
         }
         return _instance;
     }
-    double E0, omega;
+    double E0, nu;
 private:
     Params() = default;
     static Params* _instance;

@@ -433,12 +433,15 @@ function plot_Slocombe_GC_potential()
 end
 # plot_Slocombe_GC_potential()
 ## exp values
-
+## have to have more points for this to be konkretne wyniki
 function get_exp_vals()
-    data = readdlm("moyal_solver/build/output/stats.dat", skipstart = 1)
-    t = data[:, 2]
-    x = data[:, 3]
-    p = data[:, 4]
+    data0005 = readdlm("build_0005/output/stats.dat", skipstart = 1)
+    data01 = readdlm("build_01/output/stats.dat", skipstart = 1)
+    data02 = readdlm("build_02/output/stats.dat", skipstart = 1)
+    data03 = readdlm("build_03/output/stats.dat", skipstart = 1)
+    data04 = readdlm("build_04/output/stats.dat", skipstart = 1)
+    data05 = readdlm("build_05/output/stats.dat", skipstart = 1)
+    t = data01[:, 2]
 
     fig = Figure(size = (1000, 500))
     ax1_color = :royalblue1
@@ -453,13 +456,17 @@ function get_exp_vals()
     hidexdecorations!(ax2)
     # ylims!(ax2, 8, 10)
 
-    lines!(ax, t/1e03, x, color = ax1_color, linewidth = 4)
-    lines!(ax2, t/1e03, p, color = ax2_color, linewidth = 4)
-
-    display(fig)
-    # save("moyal_solver/graphics/GC/exp_vals.pdf", fig)
+    scatter!(ax, data01[:, 2]/1e03, data01[:, 3], color = :navajowhite2, label = L"E_0=0.01 \; \text{a.u.}")
+    scatter!(ax, data02[:, 2]/1e03, data02[:, 3], color = :darkred, label = L"E_0=0.02 \; \text{a.u.}")
+    lines!(ax, data03[:, 2]/1e03, data03[:, 3], color = :orange1, linewidth =2, label = L"E_0=0.03 \; \text{a.u.}")
+    lines!(ax, data04[:, 2]/1e03, data04[:, 3], color = :chartreuse4, linewidth = 2, label = L"E_0=0.04 \; \text{a.u.}")
+    lines!(ax, data05[:, 2]/1e03, data05[:, 3], color = :turquoise4, linewidth = 2, label = L"E_0=0.05 \; \text{a.u.}")
+    lines!(ax, data0005[:, 2]/1e03, data0005[:, 3], color = :darkviolet, linewidth = 2, label = L"E_0=0.0005 \; \text{a.u.}")
+    # lines!(ax2, t/1e03, data01[:, 4], color = ax2_color, linewidth = 4)
+    Legend(fig[1,2], ax, labelsize = 20, framevisible = false, orientation = :vertical)
+    # display(fig)
+    save("graphics/exp_vals.png", fig)
 end
-
 # get_exp_vals()
 
 ## create trajectory of xp values
@@ -486,10 +493,14 @@ function get_traj_of_exp_vals(is_at::Bool = true)
         levels = range(Emin, Emax, length=20)
     end
     H = is_at ? [(p^2)/(2m) + model_at(x) for p in p_unique, x in x_unique] : [(p^2)/(2m) + model_gc(x) for p in p_unique, x in x_unique]
-    data = is_at ? readdlm("moyal_solver/build_at_model/output/stats.dat", skipstart = 1) : readdlm("moyal_solver/build_gc_model/output/stats.dat", skipstart = 1)
-    t = data[:, 2]
-    x = data[:, 3]
-    p = data[:, 4]
+    # data = is_at ? readdlm("moyal_solver/build_at_model/output/stats.dat", skipstart = 1) : readdlm("moyal_solver/build_gc_model/output/stats.dat", skipstart = 1)
+    data0005 = readdlm("build_0005/output/stats.dat", skipstart = 1)
+    data01 = readdlm("build_01/output/stats.dat", skipstart = 1)
+    data02 = readdlm("build_02/output/stats.dat", skipstart = 1)
+    data03 = readdlm("build_03/output/stats.dat", skipstart = 1)
+    data04 = readdlm("build_04/output/stats.dat", skipstart = 1)
+    data05 = readdlm("build_05/output/stats.dat", skipstart = 1)
+    t = data01[:, 2]
 
     contour_cmap = :viridis
     trajectory_color = (:midnightblue, 0.9)
@@ -510,21 +521,27 @@ function get_traj_of_exp_vals(is_at::Bool = true)
 
     contour!(ax2, x_unique, p_unique, H', levels=levels, linewidth=1.2, alpha = 0.4, colormap = contour_cmap)
 
-    lines!(ax2, x, p, label = "trajektoria wartości oczekiwanych", color = trajectory_color, linewidth = 3.5)
+    # lines!(ax2, x, p, label = "trajektoria wartości oczekiwanych", color = trajectory_color, linewidth = 3.5)
+    lines!(ax2, data01[:, 3], data01[:, 4], color = :navajowhite2, linewidth = 2, label = L"E_0=0.01 \; \text{a.u.}")
+    lines!(ax2, data02[:, 3], data02[:, 4], color = :darkred, linewidth = 2, label = L"E_0=0.02 \; \text{a.u.}")
+    lines!(ax2, data03[:, 3], data03[:, 4], color = :orange1, linewidth =2, label = L"E_0=0.03 \; \text{a.u.}")
+    lines!(ax2, data04[:, 3], data04[:, 4], color = :chartreuse4, linewidth = 2, label = L"E_0=0.04 \; \text{a.u.}")
+    lines!(ax2, data05[:, 3], data05[:, 4], color = :turquoise4, linewidth = 2, label = L"E_0=0.05 \; \text{a.u.}")
+    lines!(ax2, data0005[:, 3], data0005[:, 4], color = :darkviolet, linewidth = 2, label = L"E_0=0.0005 \; \text{a.u.}")
 
-    scatter!(ax2, [-1.1], [5.4], color=start_point_color, markersize=15, label="centrum początkowego gaussianu")
+    # scatter!(ax2, [-1.1], [5.4], color=start_point_color, markersize=15, label="centrum początkowego gaussianu")
 
     Legend(fig[2,1], ax2, position=:lb, framevisible = false, labelsize = 24, orientation = :horizontal, nbanks = 2)
 
-    display(fig)
+    # display(fig)
     if is_at
-        save("moyal_solver/graphics/AT/trajectory.pdf", fig)
+        save("graphics/AT/trajectory.png", fig)
     else
-        save("moyal_solver/graphics/GC/trajectory.pdf", fig)
+        save("graphics/GC/trajectory.png", fig)
     end
     return fig
 end
-# get_traj_of_exp_vals(true)
+get_traj_of_exp_vals(false)
 ##
 function get_traj_harmonic_oscillator()
     x_unique = range(-5.2, 5.2, 200)
@@ -683,16 +700,8 @@ end
 #save("moyal_solver/graphics/GC/WDF_3d.png", fig)
 
 ## function that determines what percent of the WDF is in the canonical form / barrier / tautomerical form
-function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
-    if is_tau_init
-        output_dir = is_at ?
-            "moyal_solver/build_at_model_tautomeric/output/" :
-            "moyal_solver/build_gc_model_tautomeric/output/"
-    else
-    output_dir = is_at ?
-        "moyal_solver/build_at_model/output/" :
-        "moyal_solver/build_gc_model/output/"
-    end
+function get_percent_of_WDF(directory::String)
+    output_dir = "$(directory)/output/"
     isdir(output_dir) || error("Output directory not found: $output_dir")
 
     wigner_files = filter(
@@ -726,29 +735,29 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
     # Region masks
     # ============================================================
 
-    can_mask = is_at ? x_unique .< -0.51 : x_unique .< -1.03
-    bar_mask = is_at ? (-0.51 .<= x_unique) .& (x_unique .< 1.21) : (-1.03 .<= x_unique) .& (x_unique .< 1.15)
-    tau_mask = is_at ? x_unique .>= 1.21 : x_unique .>= 1.15
+    # can_mask = is_at ? x_unique .< -0.51 : x_unique .< -1.03
+    # bar_mask = is_at ? (-0.51 .<= x_unique) .& (x_unique .< 1.21) : (-1.03 .<= x_unique) .& (x_unique .< 1.15)
+    # tau_mask = is_at ? x_unique .>= 1.21 : x_unique .>= 1.15
+    can_mask = x_unique .< -0.51
+    bar_mask = (-0.51 .<= x_unique) .& (x_unique .< 1.21)
+    tau_mask = x_unique .>= 1.21
 
     # ============================================================
     # Arrays
     # ============================================================
-
     # signed quasi-probability
-    P_can = Float64[]
-    P_bar = Float64[]
-    P_tau = Float64[]
+    # P_can = Float64[]
+    # P_bar = Float64[]
+    # P_tau = Float64[]
+    # negativity
+    # Neg_total = Float64[]
+    # ============================================================
+    # Main loop
 
     # absolute localization
     L_can = Float64[]
     L_bar = Float64[]
     L_tau = Float64[]
-
-    # negativity
-    Neg_total = Float64[]
-
-    # ============================================================
-    # Main loop
     # ============================================================
 
     for filename in snap4
@@ -761,13 +770,13 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
         # Signed populations
         # --------------------------------------------------------
 
-        Pcan = sum(W[can_mask, :]) * dA
-        Pbar = sum(W[bar_mask, :]) * dA
-        Ptau = sum(W[tau_mask, :]) * dA
+        # Pcan = sum(W[can_mask, :]) * dA
+        # Pbar = sum(W[bar_mask, :]) * dA
+        # Ptau = sum(W[tau_mask, :]) * dA
 
-        push!(P_can, Pcan)
-        push!(P_bar, Pbar)
-        push!(P_tau, Ptau)
+        # push!(P_can, Pcan)
+        # push!(P_bar, Pbar)
+        # push!(P_tau, Ptau)
 
         # --------------------------------------------------------
         # Absolute localization
@@ -783,116 +792,91 @@ function get_percent_of_WDF(; is_at::Bool = true, is_tau_init::Bool = false)
         push!(L_bar, Lbar)
         push!(L_tau, Ltau)
 
-        # --------------------------------------------------------
-        # Negativity volume
-        # --------------------------------------------------------
+        # # --------------------------------------------------------
+        # # Negativity volume
+        # # --------------------------------------------------------
 
-        neg = sum(abs.(W) .- W) * dA / 2
+        # neg = sum(abs.(W) .- W) * dA / 2
 
-        push!(Neg_total, neg)
+        # push!(Neg_total, neg)
     end
-
-    # ============================================================
-    # Time axis
-    # ============================================================
 
     t = collect(1:length(snap4))./20
 
-    # ============================================================
-    # Figure 1 — signed quasi-probabilities
-    # ============================================================
+    return (
+        L_can, L_bar, L_tau,t
+    )
+end
 
+function plot_percent_of_WDF(;is_at = true, is_tau_init = false)
+    # canonical
     fig1 = Figure(size = (1000, 500))
 
     ax1 = Axis(
         fig1[1,1],
         xlabel = L"t \; (10^3\ \mathrm{a.u.})",
-        ylabel = L"\mathcal{P}_{\Omega_{\tilde{F}}}(t)",
-        xlabelsize = 32,
-        ylabelsize = 32,
-        xticklabelsize = 24,
-        yticklabelsize = 24
-    )
-
-    lines!(ax1, t, P_can, label = L"\Omega_{\mathrm{C}}", linewidth = 5.0, color = is_at ? :lightskyblue : :orange)
-    lines!(ax1, t, P_bar, label = L"\Omega_{\mathrm{B}}", linewidth = 5.0, color = :gray)
-    lines!(ax1, t, P_tau, label = L"\Omega_{\mathrm{T}}", linewidth = 5.0, color = is_at ? :springgreen4 : :plum2)
-
-    Legend(fig1[2,1], ax1, labelsize = 32, orientation = :horizontal, framevisible = false)
-
-    # ============================================================
-    # Figure 2 — localization measure
-    # ============================================================
-
-    fig2 = Figure(size = (1000, 500))
-
-    ax2 = Axis(
-        fig2[1,1],
-        xlabel = L"t \; (10^3\ \mathrm{a.u.})",
-        ylabel = L"\mathcal{P}_{\Omega_{\tilde{F}}}(t)",
+        ylabel = L"\mathcal{P}_{\Omega_{\text{C}}}(t)",
+        title = L"\Omega_{\text{C}}",
+        titlesize = 25,
         xlabelsize = 28,
         ylabelsize = 28,
         xticklabelsize = 22,
         yticklabelsize = 22
     )
 
-    lines!(ax2, t, L_can, label = L"\Omega_{\mathrm{C}}", linewidth = 5.0, color = :limegreen)
-    lines!(ax2, t, L_bar, label = L"\Omega_{\mathrm{B}}", linewidth = 5.0, color = :deepskyblue3)
-    lines!(ax2, t, L_tau, label = L"\Omega_{\mathrm{T}}", linewidth = 5.0, color = :palevioletred3)
+    L_can01, L_bar01, L_tau01, t = get_percent_of_WDF("build_01")
+    L_can02, L_bar02, L_tau02, t = get_percent_of_WDF("build_02")
+    L_can03, L_bar03, L_tau03, t = get_percent_of_WDF("build_03")
+    L_can04, L_bar04, L_tau04, t = get_percent_of_WDF("build_04")
+    L_can05, L_bar05, L_tau05, t = get_percent_of_WDF("build_05")
+    L_can0005, L_bar0005, L_tau0005, t = get_percent_of_WDF("build_0005")
+    lines!(ax1, t, L_can0005, label = L"E_0 = 0.0005 \; \text{a.u.}", linewidth = 2.0, color = :skyblue4)
+    lines!(ax1, t, L_can01, label = L"E_0=0.1 \; \text{a.u.}", linewidth = 2.0, color = :limegreen)
+    lines!(ax1, t, L_can02, label = L"E_0=0.2 \; \text{a.u.}", linewidth = 2.0, color = :deepskyblue3)
+    lines!(ax1, t, L_can03, label = L"E_0 = 0.3 \; \text{a.u.}", linewidth = 2.0, color = :palevioletred3)
+    lines!(ax1, t, L_can04, label = L"E_0=0.4 \; \text{a.u.}", linewidth =2.0, color = :navajowhite4)
+    lines!(ax1, t, L_can05, label = L"E_0=0.5 \; \text{a.u.}", linewidth = 2.0, color = :indianred4)
 
-    Legend(fig2[2,1], ax2, labelsize = 32, orientation = :horizontal, framevisible = false)
+    Legend(fig1[2,1], ax1, labelsize = 28, orientation = :horizontal, framevisible = false, nbanks = 2)
 
-    # ============================================================
-    # Figure 3 — negativity
-    # ============================================================
+    fig2 = Figure(size = (800, 500))
+    ax2 = Axis(fig2[1,1],xlabel = L"t \; (10^3\ \mathrm{a.u.})",ylabel = L"\mathcal{P}_{\Omega_{B}}(t)",title = L"\Omega_{{\text{B}}}", titlesize = 25,xlabelsize = 28,ylabelsize = 28,xticklabelsize = 22,yticklabelsize = 22)
+    lines!(ax2, t, L_bar0005, label = L"E_0 = 0.0005 \; \text{a.u.}", linewidth = 2.0, color = :skyblue4)
+    lines!(ax2, t, L_bar01, label = L"E_0=0.1 \; \text{a.u.}", linewidth = 2.0, color = :limegreen)
+    lines!(ax2, t, L_bar02, label = L"E_0=0.2 \; \text{a.u.}", linewidth = 2.0, color = :deepskyblue3)
+    lines!(ax2, t, L_bar03, label = L"E_0 = 0.3 \; \text{a.u.}", linewidth = 2.0, color = :palevioletred3)
+    lines!(ax2, t, L_bar04, label = L"E_0=0.4 \; \text{a.u.}", linewidth = 2.0, color = :navajowhite4)
+    lines!(ax2, t, L_bar05, label = L"E_0=0.5 \; \text{a.u.}", linewidth = 2.0, color = :indianred4)
+    Legend(fig2[2,1], ax2, labelsize = 28, orientation = :horizontal, framevisible = false, nbanks = 2)
 
-    fig3 = Figure(size = (1000, 500))
-
-    ax3 = Axis(
-        fig3[1,1],
-        xlabel = L"t \; (10^3\ \mathrm{a.u.})",
-        ylabel = L"\mathcal N",
-        xlabelsize = 28,
-        ylabelsize = 28,
-        xticklabelsize = 22,
-        yticklabelsize = 22
-    )
-
-    lines!(ax3, t, Neg_total, label = "nieklasyczność")
-
-    Legend(fig3[2,1], ax3, labelsize = 28, orientation = :horizontal)
-
+    fig3 = Figure(size = (800, 500))
+    ax3 = Axis(fig3[1,1],xlabel = L"t \; (10^3\ \mathrm{a.u.})",ylabel = L"\mathcal{P}_{\Omega_{T}}(t)",title = L"\Omega_{{\text{T}}}", titlesize = 25,xlabelsize = 28,ylabelsize = 28,xticklabelsize = 22,yticklabelsize = 22)
+    lines!(ax3, t, L_tau0005, label = L"E_0 = 0.0005 \; \text{a.u.}", linewidth = 2.0, color = :skyblue4)
+    lines!(ax3, t, L_tau01, label = L"E_0=0.1 \; \text{a.u.}", linewidth = 2.0, color = :limegreen)
+    lines!(ax3, t, L_tau02, label = L"E_0=0.2 \; \text{a.u.}", linewidth = 2.0, color = :deepskyblue3)
+    lines!(ax3, t, L_tau03, label = L"E_0 = 0.3 \; \text{a.u.}", linewidth = 2.0, color = :palevioletred3)
+    lines!(ax3, t, L_tau04, label = L"E_0=0.4 \; \text{a.u.}", linewidth = 2.0, color = :navajowhite4)
+    lines!(ax3, t, L_tau05, label = L"E_0=0.5 \; \text{a.u.}", linewidth = 2.0, color = :indianred4)
+    Legend(fig3[2,1], ax3, labelsize = 28, orientation = :horizontal, framevisible = false, nbanks = 2)
     if is_at
         if is_tau_init
-            save("moyal_solver/graphics/AT/fraction_wdf_not_normalized_tau.pdf", fig1)
-            save("moyal_solver/graphics/AT/fraction_wdf_tau.pdf", fig2)
-            save("moyal_solver/graphics/AT/negativity_wdf_tau.pdf", fig3)
+            save("graphics/AT/fraction_wdf_tau.png", fig2)
         else
-            save("moyal_solver/graphics/AT/fraction_wdf_not_normalized.pdf", fig1)
-            save("moyal_solver/graphics/AT/fraction_wdf.pdf", fig2)
-            save("moyal_solver/graphics/AT/negativity_wdf.pdf", fig3)
+            save("graphics/AT/fraction_wdf_can.png", fig1)
+            save("graphics/AT/fraction_wdf_bar.png", fig2)
+            save("graphics/AT/fraction_wdf_tau.png", fig3)
         end
     else
         if is_tau_init
-            save("moyal_solver/graphics/GC/fraction_wdf_not_normalized_tau.pdf", fig1)
-            save("moyal_solver/graphics/GC/fraction_wdf_tau.pdf", fig2)
-            save("moyal_solver/graphics/GC/negativity_wdf_tau.pdf", fig3)
+            save("graphics/GC/fraction_wdf_tau.png", fig2)
         else
-            save("moyal_solver/graphics/GC/fraction_wdf_not_normalized.pdf", fig1)
-            save("moyal_solver/graphics/GC/fraction_wdf.pdf", fig2)
-            save("moyal_solver/graphics/GC/negativity_wdf.pdf", fig3)
+            save("graphics/GC/fraction_wdf.png", fig2)
         end
     end
-    return (
-        P_can, P_bar, P_tau,
-        L_can, L_bar, L_tau,
-        Neg_total
-    )
 end
-# get_percent_of_WDF(is_at = true, is_tau_init = false)
-
+plot_percent_of_WDF()
 ## FFT delta
-using FFTW
+# using FFTW
 function find_spectral_peaks(freqs, power;
         n_peaks        = 3,
         min_freq       = nothing,
@@ -1028,7 +1012,7 @@ function get_potential_simulation()
     E04 = 0.04
     E05 = 0.05
     alpha = 1.963
-    omega = 0.00024189
+    omega = [7.256652979759199e-6,7.2566529797592e-5,0.00012094421632931999,0.000193510746126912,0.00024188843265863998,0.000290266119190368,0.00048377686531727996,0.0009675537306345599,0.00145133059595184,0.0019351074612691198,0.0024188843265864,0.00290266119190368,0.0036283264898796,0.0048377686531728,0.006047210816466,0.0072566529797592,0.0084660951430524,0.009312704657357639]
     atomic_time_per_ps = 41_341.37333518211
     a = 0.02069;
     b = -0.005255;
@@ -1058,33 +1042,114 @@ function get_potential_simulation()
         xticklabelsize=20,
         yticklabelsize =20,
     )
-    lines!(ax, x, potential_0005; color = :crimson, linewidth = 2, label = L"E_0=0.0005\;\text{a.u.}")
-    lines!(ax, x, potential_01; color = :navajowhite, linewidth = 2, label = L"E_0=0.01\;\text{a.u.}")
-    lines!(ax, x, potential_02; color = :orangered3, linewidth = 2, label = L"E_0=0.0005\;\text{a.u.}")
-    lines!(ax, x, potential_03; color = :gold4, linewidth = 2, label = L"E_0=0.01\;\text{a.u.}")
-    lines!(ax, x, potential_04; color = :chartreuse4, linewidth = 2, label = L"E_0=0.01\;\text{a.u.}")
-    lines!(ax, x, potential_05; color = :cyan2, linewidth = 2, label = L"E_0=0.0005\;\text{a.u.}")
+    ## if doing different E0
+    # lines!(ax, x, potential_0005; color = :crimson, linewidth = 2, label = L"E_0=0.275\;\text{V/nm}")
+    # lines!(ax, x, potential_01; color = :navajowhite, linewidth = 2, label = L"E_0=5.708\;\text{V/nm}")
+    # lines!(ax, x, potential_02; color = :orangered3, linewidth = 2, label = L"E_0=11.140\;\text{V/nm}")
+    # lines!(ax, x, potential_03; color = :gold4, linewidth = 2, label = L"E_0=16.573\;\text{V/nm}")
+    # lines!(ax, x, potential_04; color = :chartreuse4, linewidth = 2, label = L"E_0=22.006\;\text{V/nm}")
+    # lines!(ax, x, potential_05; color = :cyan2, linewidth = 2, label = L"E_0=27.163\;\text{V/nm}")
+
+    ## if doing different ν
+    lines!(ax, x, potential_0005; color = :crimson, linewidth = 2, label = L"\nu=0.3\;\text{THz}")
+    lines!(ax, x, potential_01; color = :navajowhite, linewidth = 2, label = L"\nu=12.0\;\text{THz}")
+    lines!(ax, x, potential_02; color = :orangered3, linewidth = 2, label = L"\nu=20.0\;\text{THz}")
+    lines!(ax, x, potential_03; color = :gold4, linewidth = 2, label = L"\nu=80.0\;\text{THz}")
+    lines!(ax, x, potential_04; color = :chartreuse4, linewidth = 2, label = L"\nu=150.0\;\text{THz}")
+    lines!(ax, x, potential_05; color = :cyan2, linewidth = 2, label = L"\nu=350.0\;\text{THz}")
+
 
     lines!(ax, x, Vx; color = :steelblue, linewidth = 2, linestyle = :dash, label = L"E_0 = 0; \; U_{\text{b}}(x)")
     axislegend(ax; position = :rt, labelsize=25, framevisible = false)
 
-    field_bound = abs(E05) * maximum(abs, x)
-    ylims!(ax, minimum(Vx) - field_bound, maximum(Vx) + field_bound)
+    field_bound = abs(E0005) * maximum(abs, x)
+    # ylims!(ax, minimum(Vx) - field_bound, maximum(Vx) + field_bound)
+    ylims!(ax, -0.007, 0.04)
     xlims!(ax, first(x), last(x))
 
-    gif_filename = "graphics/potential.gif"
+    gif_filename = "graphics/potential_diff_nu_E0005.gif"
     mkpath(dirname(gif_filename))
     record(fig, gif_filename, eachindex(t_ps); framerate = 10) do frame
         time_ps = t_ps[frame]
         time_au = time_ps * atomic_time_per_ps
-        potential_0005[] = Vx .- E0005 .* x .* sin(omega * time_au)
-        potential_01[] = Vx .- E01 .* x .* sin(omega * time_au)
-        potential_02[] = Vx .- E02 .* x .* sin(omega * time_au)
-        potential_03[] = Vx .- E03 .* x .* sin(omega * time_au)
-        potential_04[] = Vx .- E04 .* x .* sin(omega * time_au)
-        potential_05[] = Vx .- E05 .* x .* sin(omega * time_au)
-        title[] = "Potential evolution (t = $(round(time_ps, digits = 3)) ps)"
+        ## if different E0
+        # potential_0005[] = Vx .- E0005 .* x .* sin(2*π*omega[1] * time_au)
+        # potential_01[] = Vx .- E01 .* x .* sin(2*π*omega[1] * time_au)
+        # potential_02[] = Vx .- E02 .* x .* sin(2*π*omega[1] * time_au)
+        # potential_03[] = Vx .- E03 .* x .* sin(2*π*omega[1] * time_au)
+        # potential_04[] = Vx .- E04 .* x .* sin(2*π*omega[1] * time_au)
+        # potential_05[] = Vx .- E05 .* x .* sin(2*π*omega[1] * time_au)
+        # if different ν
+        potential_0005[] = Vx .- E0005 .* x .* sin(2*π*omega[1] * time_au)
+        potential_01[] = Vx .- E0005 .* x .* sin(2*π*omega[5] * time_au)
+        potential_02[] = Vx .- E0005 .* x .* sin(2*π*omega[6] * time_au)
+        potential_03[] = Vx .- E0005 .* x .* sin(2*π*omega[9] * time_au)
+        potential_04[] = Vx .- E0005 .* x .* sin(2*π*omega[12] * time_au)
+        potential_05[] = Vx .- E0005 .* x .* sin(2*π*omega[16] * time_au)
+        title[] = "Potential evolution (t = $(round(time_ps, digits = 3)) ps, E0=0.27 V/nm)"
     end
     return gif_filename
 end
 get_potential_simulation()
+# using DelimitedFiles
+
+function trapz1d(y, x)
+    sum(diff(x) .* (y[2:end] .+ y[1:end-1]) ./ 2)
+end
+
+function transmission_series(directory; xP, dt=10.0)
+    output_dir = joinpath(directory, "output")
+    files = sort(filter(f -> startswith(f, "wigner_") && endswith(f, ".dat"),
+                        readdir(output_dir)))
+    isempty(files) && error("No Wigner snapshots found in $output_dir")
+
+    times = Float64[]
+    P = Float64[]
+
+    for file in files
+        data = readdlm(joinpath(output_dir, file))
+        x = sort(unique(data[:, 1]))
+        p = sort(unique(data[:, 2]))
+        (first(x) < xP < last(x)) || error("xP is outside the x grid")
+
+        # Snapshot rows contain x, p, W; reconstruct W as x × p.
+        W = permutedims(reshape(data[:, 3], length(p), length(x)))
+
+        # Integrate over p to obtain the position density.
+        rho = [trapz1d(vec(W[ix, :]), p) for ix in eachindex(x)]
+
+        # Interpolate rho at xP, then integrate from xP to the right edge.
+        i = searchsortedlast(x, xP)
+        rhoP = rho[i] + (rho[i+1] - rho[i]) * (xP - x[i]) / (x[i+1] - x[i])
+        x_tail = vcat(xP, x[i+1:end])
+        rho_tail = vcat(rhoP, rho[i+1:end])
+        push!(P, trapz1d(rho_tail, x_tail))
+
+        step = parse(Int, match(r"wigner_(\d+)\.dat", file).captures[1])
+        push!(times, step * dt)
+    end
+
+    return times, P
+end
+
+# t, P = transmission_series("build_01"; xP=0.367)
+function get_transmission()
+    t, P01 = transmission_series("build_01"; xP=0.0)
+    t, P02 = transmission_series("build_02"; xP=0.0)
+    t, P03 = transmission_series("build_03"; xP=0.0)
+    t, P04 = transmission_series("build_04"; xP=0.0)
+    t, P05 = transmission_series("build_05"; xP=0.0)
+    t, P0005 = transmission_series("build_0005"; xP=0.0)
+    fig = Figure(size = (800, 600))
+    ax = Axis(fig[1,1], xlabel = L"t \; \text{(a.u.)}", ylabel = L"P(t)", xlabelsize = 28, ylabelsize = 28)
+    lines!(ax, t, P0005, label = L"E_0 = 0.0005 \; \text{a.u.}")
+    lines!(ax, t, P01, label = L"E_0 = 0.1 \; \text{a.u.}")
+    lines!(ax, t, P02, label = L"E_0 = 0.2 \; \text{a.u.}")
+    lines!(ax, t, P03, label = L"E_0 = 0.3 \; \text{a.u.}")
+    lines!(ax, t, P04, label = L"E_0 = 0.4 \; \text{a.u.}")
+    lines!(ax, t, P05, label = L"E_0 = 0.5 \; \text{a.u.}")
+    Legend(fig[2,1], ax, labelsize = 28, framevisible = false, orientation = :horizontal, nbanks = 2)
+    save("graphics/probability.png", fig)
+    return fig
+end
+# get_transmission()
