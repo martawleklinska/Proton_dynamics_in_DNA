@@ -7,7 +7,15 @@
 /**
  * @brief main Moyal equation solver using Strang splittling
  */
-
+/*
+ * Dodać E0=0
+ * dla różnych E0 powiększyć czas (+ gładkość, czyli więcej zapisania), żeby były 2 okresy
+ * częstotliwości wyżej niżej 0.3 THz - i czy taka sama zależnośc jest dla każdego E0
+ * lasery w podczerwieni - z jakim natężeniem są, czy można sterować tym natężeniem?
+ * założenie, że jesteśmy w próżni
+ * prawo lamberta beera?
+ * zrobić rachunki dla Maćkowego 15 THz - i jeszcze dla różnych E0
+ */
  class MoyalSolver{
     private:
         /**
@@ -64,6 +72,5 @@
          * -> step means transform to p take a step and transform back
          */
         void strangSplittingStep(double time);
-        void timeDependentStep();
         void outputData();
  };

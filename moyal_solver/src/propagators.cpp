@@ -6,30 +6,31 @@ KineticPropagator::KineticPropagator(const PhaseSpace& phase_space, double mass)
 }
 
 void KineticPropagator::computePropagator(double dt) {
-    const auto& KX = phase_space_.KX();  // lambda - częstotliwości po FFT_x
-    const auto& P  = phase_space_.P();   // rzeczywisty pęd
-
-    int nx = phase_space_.gridX();
-    int np = phase_space_.gridP();
-
-    for (int i = 0; i < nx; i++) {
-        for (int j = 0; j < np; j++) {
-            // i * dt * p * lambda / m / hbar
-            double phase = dt * P[i][j] * KX[i][j] / mass_;
-            propagator_matrix_[i][j] = std::exp(Complex(0.0, phase));
-        }
-    }
 }
 
 void KineticPropagator::apply(ComplexMatrix& wigner, double dt, double time){
-    computePropagator(dt);
+    const auto& KX = phase_space_.KX();  // lambda - częstotliwości po FFT_x
+    const auto& P  = phase_space_.P();   // rzeczywisty pęd
+
+    // computePropagator(dt);
 
     int nx = phase_space_.gridX();
     int np = phase_space_.gridP();
-
+    #pragma omp parallel for
     for (int i = 0; i < nx; i++){
         for (int j = 0; j < np; j++){
-            wigner[i][j] *= propagator_matrix_[i][j];
+            double phase = dt * P[i][j] * KX[i][j] / mass_;
+            // propagator_matrix_[i][j] = std::exp(Complex(0.0, phase));
+            double phase_sin;
+            double phase_cos;
+            sincos(phase, &phase_sin, &phase_cos);
+
+            double wdf_real = wigner[i][j].real() * phase_cos - wigner[i][j].imag() * phase_sin;
+            double wdf_imag = wigner[i][j].imag() * phase_cos + wigner[i][j].real() * phase_sin;
+            wigner[i][j].real(wdf_real);
+            wigner[i][j].imag(wdf_imag);
+
+            // wigner[i][j] *= propagator_matrix_[i][j];
         }
     }
 }
@@ -53,7 +54,7 @@ void PotentialPropagator::computeMoyalBracket(ComplexMatrix& wigner, double dt, 
 
     int nx = phase_space_.gridX();
     int np = phase_space_.gridP();
-
+    #pragma omp parallel for
     for (int i = 0; i < nx; i++){
         for (int j = 0; j < np; j++){
             double x = X[i][j];
@@ -63,9 +64,16 @@ void PotentialPropagator::computeMoyalBracket(ComplexMatrix& wigner, double dt, 
             double V_minus = (*potential_)(x - theta, t+dt/2);
             double potential_diff = V_plus - V_minus;
 
-            Complex phase_factor = std::exp(Complex(0, -dt * potential_diff / hbar_));
-            propagator_matrix_[i][j] = phase_factor;
-            wigner[i][j] *=phase_factor;
+            double phase_sin;
+            double phase_cos;
+            sincos(-dt * potential_diff, &phase_sin, &phase_cos);
+            // Complex phase_factor = std::exp(Complex(0, -dt * potential_diff / hbar_));
+
+            // propagator_matrix_[i][j] = phase_factor;
+            double wdf_real = wigner[i][j].real() * phase_cos - wigner[i][j].imag() * phase_sin;
+            double wdf_imag = wigner[i][j].imag() * phase_cos + wigner[i][j].real() * phase_sin;
+            wigner[i][j].real(wdf_real);
+            wigner[i][j].imag(wdf_imag);
         }
     }
 }

@@ -5,6 +5,8 @@
 #include <cmath>
 #include <sstream>
 
+#include<chrono>
+
 MoyalSolver::MoyalSolver(const MoyalConfig& config, std::unique_ptr<Potential> potential)
     : config_(config), phase_space_(config), wigner_(phase_space_),
       current_step_(0), current_time_(0.0) {
@@ -31,6 +33,9 @@ void MoyalSolver::evolve(int steps) {
         outputData();
     }
 
+    auto start = std::chrono::steady_clock::now();
+    auto end = std::chrono::steady_clock::now();
+
     for (int step = 0; step < total_steps; ++step) {
         evolveOneStep();
 
@@ -39,8 +44,11 @@ void MoyalSolver::evolve(int steps) {
         }
 
         if (current_step_ % 100 == 0) {
+            end = std::chrono::steady_clock::now();
+            std::cout << "time per 100 iterations: "<<  std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count() << std::endl;
             std::cout << "Step " << current_step_ << "/" << total_steps
                      << ", time = " << current_time_ << std::endl;
+            start = std::chrono::steady_clock::now();
         }
     }
 
@@ -64,32 +72,6 @@ void MoyalSolver::strangSplittingStep(double time) {
     // 2. Pełny krok potencjału
     phase_space_.fft_p(wigner_data, true);
     potential_prop_->apply(wigner_data, config_.dt, time);
-    phase_space_.fft_p(wigner_data, false);
-
-    // 3. Pół kroku kinetycznego
-    phase_space_.fft_x(wigner_data, true);
-    kinetic_prop_->apply(wigner_data, config_.dt / 2.0);
-    phase_space_.fft_x(wigner_data, false);
-
-    int nx = phase_space_.gridX();
-    int np = phase_space_.gridP();
-    for (int i = 0; i < nx; ++i)
-        for (int j = 0; j < np; ++j)
-            wigner_data[i][j] = Complex(wigner_data[i][j].real(), 0.0);
-}
-
-
-void MoyalSolver::timeDependentStep() {
-    auto& wigner_data = wigner_.data();
-
-    // 1. Pół kroku kinetycznego
-    phase_space_.fft_x(wigner_data, true);
-    kinetic_prop_->apply(wigner_data, config_.dt / 2.0);
-    phase_space_.fft_x(wigner_data, false);
-
-    // 2. Pełny krok potencjału
-    phase_space_.fft_p(wigner_data, true);
-    potential_prop_->apply(wigner_data, config_.dt);
     phase_space_.fft_p(wigner_data, false);
 
     // 3. Pół kroku kinetycznego

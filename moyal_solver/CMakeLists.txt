@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Find required packages
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 find_package(PkgConfig REQUIRED)
+find_package(OpenMP REQUIRED COMPONENTS CXX)
 find_package(FFTW3 REQUIRED COMPONENTS double threads)
 # pkg_check_modules(FFTW REQUIRED fftw3)
 
@@ -34,7 +35,7 @@ set(HEADERS
 
 # Create library
 add_library(moyal_solver ${SOURCES} ${HEADERS})
-target_link_libraries(moyal_solver ${FFTW3_LIBRARIES})
+target_link_libraries(moyal_solver ${FFTW3_LIBRARIES} OpenMP::OpenMP_CXX)
 target_compile_options(moyal_solver PRIVATE ${FFTW_CFLAGS_OTHER})
 
 # Example executable

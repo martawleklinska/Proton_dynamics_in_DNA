@@ -34,14 +34,14 @@ struct MoyalConfig {
     double mass = 1836.0;
 
     double dt = 10.;
-    int timeSteps = 20000;
+    int timeSteps = 30000;
 
     double x_init  = -1.0;
     double p_init  = 1.0;
     double sigma_x = 0.5;
     double sigma_p = 1.0;
 
-    int outputEvery = 100;
+    int outputEvery = 300;
     std::string outputDir = "./output/";
 };
 

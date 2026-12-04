@@ -2,6 +2,22 @@
 #include "moyal_setup.hpp"
 #include<fftw3.h>
 
+const int FFTW_N_THREADS = 18;
+/*
+ * @brief Single Threat Context
+ */
+struct FFTContext{
+        //fftw plans
+        fftw_plan fft_x_forward_, fft_x_backward_;
+        fftw_plan fft_p_forward_, fft_p_backward_;
+
+        fftw_complex* work_x_in;
+        fftw_complex* work_p_in;
+
+        fftw_complex* work_x_out;
+        fftw_complex* work_p_out;
+};
+
 /**
  * @brief Phase space grid and fft
  */
@@ -19,15 +35,7 @@
 
         double dx_, dp_;                //!< grid spacing
 
-        //fftw plans
-        fftw_plan fft_x_forward_, fft_x_backward_;
-        fftw_plan fft_p_forward_, fft_p_backward_;
-
-        fftw_complex* work_x_in;
-        fftw_complex* work_p_in;
-
-        fftw_complex* work_x_out;
-        fftw_complex* work_p_out;
+        std::array<FFTContext, FFTW_N_THREADS> fft_context;
 
     public:
         explicit PhaseSpace(const MoyalConfig& config);
@@ -40,7 +48,7 @@
         const RealMatrix& P() const { return P_ ;}
         const RealMatrix& KX() const { return KX_ ;}
         const RealMatrix& KP() const { return KP_ ;}
-        
+
         double dx() const {return dx_;}
         double dp() const {return dp_;}
         int gridX() const {return config_.gridX;}
@@ -48,15 +56,15 @@
 
         /**
          *  @brief fft operations: copy data to work array, execute FFT normalize for backward and copy back
-        */ 
+        */
         void fft_x(ComplexMatrix& data, bool forward = true);
         void fft_p(ComplexMatrix& data, bool forward = true);
         /**
-         * 
+         *
          */
         void fftshift_x(ComplexMatrix& data);
         void fftshift_p(ComplexMatrix& data);
-        
+
         void applyMomentumMask(ComplexMatrix& data, double mask_fraction = 0.1);
         void applyPositionMask(ComplexMatrix& data, double mask_fraction = 0.1);
 
