@@ -2,6 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
+#include<algorithm>
 #include <cmath>
 #include <sstream>
 
@@ -36,8 +37,13 @@ void MoyalSolver::evolve(int steps) {
     auto start = std::chrono::steady_clock::now();
     auto end = std::chrono::steady_clock::now();
 
+    std::ofstream trans(config_.outputDir + "transmission.dat", std::ios::trunc);
+    trans << std::setprecision(12) << "# t[a.u.] P(t)\n";
+    trans << current_time_ << " " << transmission(config_.x_barrier) << "\n";   // t = 0
     for (int step = 0; step < total_steps; ++step) {
         evolveOneStep();
+        if (current_step_ % config_.transmissionEvery == 0)
+            trans << current_time_ << " " << transmission(config_.x_barrier) << "\n";
 
         if ((current_step_) % config_.outputEvery == 0) {
             outputData();
@@ -56,7 +62,7 @@ void MoyalSolver::evolve(int steps) {
 }
 
 void MoyalSolver::evolveOneStep() {
-    strangSplittingStep(current_step_);
+    strangSplittingStep(current_time_);
     current_step_++;
     current_time_ += config_.dt;
 }
@@ -109,14 +115,14 @@ void MoyalSolver::computeExpectationValues(double& mean_x, double& mean_p,
     for (int i = 0; i < nx; ++i) {
         for (int j = 0; j < np; ++j) {
             double w_real = wigner_data[i][j].real();
-            if (w_real > 0) {
+
                 double dx_dev = X[i][j] - mean_x;
                 double dp_dev = P[i][j] - mean_p;
 
                 var_x += dx_dev * dx_dev * w_real * dx * dp;
                 var_p += dp_dev * dp_dev * w_real * dx * dp;
                 total_prob += w_real * dx * dp;
-            }
+
         }
     }
 
@@ -182,4 +188,17 @@ double MoyalSolver::calculateNonclassicalityParameter() const {
     }
 
     return integral - 1.0;
+}
+
+
+// w MoyalSolver, wywołać po każdym kroku i dopisać do transmission.dat
+double MoyalSolver::transmission(double xb) const {
+    const auto& W = wigner_.data(); const auto& X = phase_space_.x_grid();
+    double dx = phase_space_.dx(), dp = phase_space_.dp(), s = 0;
+    for (int i = 0; i < phase_space_.gridX(); ++i) {
+        double w = std::clamp((X[i] + 0.5*dx - xb)/dx, 0.0, 1.0);
+        if (w == 0) continue;
+        for (int j = 0; j < phase_space_.gridP(); ++j) s += w * W[i][j].real();
+    }
+    return s*dx*dp;
 }

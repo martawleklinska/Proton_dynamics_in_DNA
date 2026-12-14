@@ -2,7 +2,7 @@
 #include "moyal_setup.hpp"
 #include<fftw3.h>
 
-const int FFTW_N_THREADS = 18;
+const int FFTW_N_THREADS = 6;
 /*
  * @brief Single Threat Context
  */

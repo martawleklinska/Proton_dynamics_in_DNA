@@ -15,6 +15,8 @@
  * założenie, że jesteśmy w próżni
  * prawo lamberta beera?
  * zrobić rachunki dla Maćkowego 15 THz - i jeszcze dla różnych E0
+ * zrobić krzywe natężenia dla omega=0.3 THz dla różnych E0
+ * zrobić krzywą P_max(\nu; E_0)
  */
  class MoyalSolver{
     private:
@@ -64,6 +66,7 @@
 
         // saving
         void saveState(const std::string& filename) const;
+        double transmission(double xb) const;
 
     private:
         /**

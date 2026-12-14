@@ -19,7 +19,7 @@ void KineticPropagator::apply(ComplexMatrix& wigner, double dt, double time){
     #pragma omp parallel for
     for (int i = 0; i < nx; i++){
         for (int j = 0; j < np; j++){
-            double phase = dt * P[i][j] * KX[i][j] / mass_;
+            double phase = -dt * P[i][j] * KX[i][j] / mass_;
             // propagator_matrix_[i][j] = std::exp(Complex(0.0, phase));
             double phase_sin;
             double phase_cos;
@@ -66,7 +66,7 @@ void PotentialPropagator::computeMoyalBracket(ComplexMatrix& wigner, double dt, 
 
             double phase_sin;
             double phase_cos;
-            sincos(-dt * potential_diff, &phase_sin, &phase_cos);
+            sincos(dt * potential_diff, &phase_sin, &phase_cos);
             // Complex phase_factor = std::exp(Complex(0, -dt * potential_diff / hbar_));
 
             // propagator_matrix_[i][j] = phase_factor;

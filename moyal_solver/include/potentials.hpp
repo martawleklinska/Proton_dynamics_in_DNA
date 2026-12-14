@@ -114,7 +114,7 @@ class GodbeerElectric : public Potential {
             return Ub + Ue;
         }
         std::unique_ptr<Potential> clone() const override {
-            return std::make_unique<GodbeerAT>();
+            return std::make_unique<GodbeerElectric>();
         }
 };
 /**
@@ -198,4 +198,11 @@ class ModelAT : public Potential {
         std::unique_ptr<Potential> clone() const override {
             return std::make_unique<ModelAT>();
         }
+};
+class LinearPotential : public Potential {
+    double F_;
+public:
+    explicit LinearPotential(double F) : F_(F) {}
+    double operator()(double x, double t = 0.0) const override { return F_ * x; }
+    std::unique_ptr<Potential> clone() const override { return std::make_unique<LinearPotential>(F_); }
 };
