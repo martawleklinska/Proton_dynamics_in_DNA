@@ -1,7 +1,7 @@
 #pragma once
 #include<vector>
 #include<complex>
-#include<functional>
+#include <string>
 #include<memory>
 
 using Complex = std::complex<double>;
@@ -34,14 +34,14 @@ struct MoyalConfig {
     double mass = 1836.0;
 
     double dt = 10.;
-    int timeSteps = 10000;
+    int timeSteps = 40000;
 
-    double x_init  = -1.0;
-    double p_init  = 1.0;
-    double sigma_x = 0.5;
+    double x_init  = -1.92693211;
+    double p_init  = 0.0;
+    double sigma_x = 0.22;
     double sigma_p = 1.0;
 
-    int outputEvery = 100;
+    int outputEvery = 50;
     std::string outputDir = "./output/";
     double x_barrier = 0.0;
     int transmissionEvery = 10;
