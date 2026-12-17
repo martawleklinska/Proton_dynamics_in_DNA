@@ -91,31 +91,31 @@ class SlocombeGC : public Potential {
         }
 };
 
+namespace godbeer {
+constexpr double ALPHA         = 1.963;                       // zeta = x / ALPHA, x [bohr]
+constexpr double EV_TO_CM      = 8065.73;                     // wartość z artykułu
+constexpr double HARTREE_TO_CM = 219474.6313632;
+constexpr double EV_TO_HARTREE = EV_TO_CM / HARTREE_TO_CM;    // = 0.0367502
+// współczynniki w eV dla zmiennej zeta; A0 = 0.849 eV => minimum lewej studni = 0
+constexpr double A4 = 0.563, A3 = -0.143, A2 = -1.126, A1 = 0.429, A0 = 0.849;
 
-/**
- * @brief Electric potential
- */
+inline double Ub(double x) {                                   // x [bohr] -> [Hartree]
+    const double z = x / ALPHA;
+    return EV_TO_HARTREE * ((((A4 * z + A3) * z + A2) * z + A1) * z + A0);
+}
+}  // namespace godbeer
+
 class GodbeerElectric : public Potential {
-    public:
-        double alpha = 1.963;
-        double a = 0.02069;
-        double b = -0.005255;
-        double c = -0.04138;
-        double d = 0.01577;
-        double e = 0.03;
-
-        double operator()(double v, double t = 0.0) const override {
-            Params* p = Params::get_instance();
-            double E0 = p->E0;
-            double nu = p->nu;
-            double x = v/alpha;
-            double Ub = a*x * x * x * x + b*x * x * x + c*x * x + d*x + e;
-            double Ue = -E0 * x * sin(2*M_PI*nu * t);
-            return Ub + Ue;
-        }
-        std::unique_ptr<Potential> clone() const override {
-            return std::make_unique<GodbeerElectric>();
-        }
+    double E0_, nu_;                                           // a.u.
+public:
+    GodbeerElectric() {                                        // Params ustawione w main PRZED konstrukcją
+        Params* p = Params::get_instance();
+        E0_ = p->E0; nu_ = p->nu;
+    }
+    double operator()(double x, double t = 0.0) const override {
+        return godbeer::Ub(x) - E0_ * x * std::sin(2.0 * M_PI * nu_ * t);   // x fizyczne, nie zeta
+    }
+    std::unique_ptr<Potential> clone() const override { return std::make_unique<GodbeerElectric>(*this); }
 };
 /**
  * @brief free particle potential

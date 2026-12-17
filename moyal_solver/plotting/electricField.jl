@@ -94,7 +94,7 @@ function load_scan(prefix)   # meanP / Pmax  ->  E0 [V/nm] => macierz [ν_THz, w
 end
 
 # yfac: mnożnik kolumny y (np. AU_TIME_PS przy zamianie a.u. -> ps)
-function plot_scan(prefix, ycol, ylabel, name; yfac = 1.0, logx = true, save_fig = true)
+function plot_scan(prefix, ycol, ylabel, name; yfac = 1.0, logx = false, save_fig = true)
     scan = load_scan(prefix)
     isempty(scan) && error("Brak plików $(prefix)_E0_*.dat w $ANALYSIS")
     fig = Figure(size = (850, 500))
